@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find \"D:/WORK/2. personal/INVITATION-QR-CODE/resources/views\" -iname \"*print*\" -o -iname \"*ticket*\" | head -20)",
+      "Bash(find \"D:/WORK/2. personal/INVITATION-QR-CODE/resources/views\" -type f | head -60)"
+    ]
+  }
+}

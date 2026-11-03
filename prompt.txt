@@ -1,0 +1,120 @@
+Update EventPass Phase 4 with the following finalized Event Management permissions.
+
+## ADMIN EVENT PROVISIONING
+
+Admin is the only role authorized to create and delete events.
+
+Admin creates events on behalf of organizers/members and configures:
+- Event information.
+- Organizer assignment.
+- Subscription plan.
+- Plan activation date/time.
+- Post-event access duration.
+- Payment status.
+- Event entitlement.
+
+Members must not be able to create events manually.
+
+Remove or disable event creation actions from member-facing interfaces, including:
+- Create Event buttons.
+- Create Event navigation items.
+- Event creation forms.
+- Event creation shortcuts.
+- Any member-facing event creation action.
+
+Ensure direct navigation to event creation routes is also denied for members.
+
+## MEMBER EVENT MANAGEMENT
+
+Members can manage events assigned to them by admin.
+
+Members may edit:
+- Event name.
+- Event description.
+- Event date.
+- Event start time.
+- Event end time.
+- Event location.
+- External invitation URL.
+- Other non-entitlement event information.
+
+Members may also:
+- Manage guest invitations.
+- Manage guest quotas.
+- Manage QR codes.
+- Manage RSVP settings where allowed.
+- Manage staff within plan limits.
+- Manage check-in.
+- View and export reports.
+- View event plan information.
+- View usage limits and remaining capacity.
+- View entitlement status and expiration.
+
+## RESTRICTED MEMBER ACTIONS
+
+Members must not be allowed to:
+- Create events.
+- Delete events.
+- Change subscription plans.
+- Change plan activation dates.
+- Change post-event access duration.
+- Directly edit entitlement expiration.
+- Activate entitlements manually.
+- Suspend or reactivate entitlements.
+- Modify payment status.
+- Modify entitlement usage limits.
+
+## EVENT DATE CHANGE RULES
+
+When a member changes event_end_at:
+
+- Recalculate expires_at automatically.
+- Preserve activation_at.
+- Preserve post_event_access_duration_days.
+- Preserve the existing plan.
+- Preserve entitlement limits.
+- Preserve entitlement history.
+- Validate the event schedule.
+- Notify the member when the event date affects entitlement timing.
+
+Calculation:
+
+expires_at = event_end_at + post_event_access_duration_days
+
+When an event date is changed:
+- Validate that event_end_at is not earlier than event_start_at.
+- Validate that event dates remain compatible with plan validity.
+- Handle events moved before activation_at.
+- Handle events moved after the existing expiration.
+- Prevent invalid or inconsistent entitlement states.
+
+## AUTHORIZATION
+
+Implement role-based access control consistently.
+
+Admin:
+- Full event provisioning and entitlement management.
+
+Member:
+- Edit permitted event information.
+- Manage operational event modules according to entitlement status and usage limits.
+- No event creation or entitlement administration.
+
+Staff:
+- Access assigned event operations only.
+
+Do not rely only on hiding UI buttons.
+
+Enforce these restrictions through the existing authorization/service layer, and prepare the same rules for future backend authorization.
+
+## REGRESSION REQUIREMENTS
+
+Verify:
+- Admin can create events for members.
+- Members can edit permitted event information.
+- Members cannot create events.
+- Members cannot delete events.
+- Members cannot modify entitlement configuration.
+- Member event date changes recalculate expiration correctly.
+- Existing guest, QR, RSVP, check-in, and report functionality remains intact.
+- Event entitlement restrictions are respected across all modules.
