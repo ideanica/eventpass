@@ -21,13 +21,13 @@ class PlanAndAdminSeeder extends Seeder
             'billing_type' => 'per_event',
             'status' => 'active',
             'display_order' => 1,
-            'max_invitations' => 50,
-            'max_attendees' => 100,
-            'max_staff' => 2,
+            'max_invitations' => 20,
+            'max_attendees' => 40,
+            'max_staff' => 1,
             'max_event_duration_days' => 3,
-            'max_qr_codes' => 50,
-            'max_rsvp_submissions' => 200,
-            'max_checkin_attendees' => 100,
+            'max_qr_codes' => 20,
+            'max_rsvp_submissions' => 80,
+            'max_checkin_attendees' => 40,
             'qr_generation' => true,
             'guest_import' => true,
             'guest_export' => false,
@@ -43,7 +43,7 @@ class PlanAndAdminSeeder extends Seeder
             'grace_period_hours' => 72,
             'allow_extension' => true,
             'post_event_access_duration_days' => 7,
-        ]);
+        ], force: true);
 
         $this->configurePlan('Starter', [
             'slug' => 'starter',
@@ -169,10 +169,12 @@ class PlanAndAdminSeeder extends Seeder
      * konfigurasi Phase 4 (harga/fitur/masa berlaku) tetapi JANGAN menimpa nilai
      * limit yang sudah diset admin di Neon (mis. max_invitations Pro). max_invitations
      * dikelola lewat kolom lama max_guests agar accessor legacy tetap konsisten.
+     * $force = true memaksa sinkron max_invitations (dipakai Gratis yang
+     * kuota katalognya ditentukan pusat, bukan admin).
      *
      * @param  array<string,mixed>  $config
      */
-    private function configurePlan(string $name, array $config): void
+    private function configurePlan(string $name, array $config, bool $force = false): void
     {
         $plan = Plan::firstWhere('name', $name);
 
@@ -187,10 +189,11 @@ class PlanAndAdminSeeder extends Seeder
         // Hanya isi kolom yang masih kosong agar nilai admin tidak tertimpa.
         $fill = [];
         foreach ($config as $key => $value) {
-            // max_invitations: satu-satunya limit yang boleh dikustomisasi admin di Neon
-            // (Pro diset 1000). Jangan pernah menimpa nilai non-null yang sudah ada.
+            // max_invitations: limit yang boleh dikustomisasi admin di Neon
+            // (Pro diset 1000). Jangan pernah menimpa nilai non-null yang sudah ada,
+            // kecuali plan dengan $force (katalog resmi berubah, mis. Gratis 20).
             if ($key === 'max_invitations') {
-                if ($plan->max_invitations === null && $value !== null) {
+                if ($force || ($plan->max_invitations === null && $value !== null)) {
                     $fill['max_invitations'] = $value;
                 }
 
