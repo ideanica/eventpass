@@ -11,7 +11,7 @@
 @endsection
 
 @section('topbar-actions')
-    <button type="button" onclick="openCreateModal()" class="btn btn-primary btn-sm">
+    <button type="button" onclick="openCreateModal()" class="btn btn-primary btn-sm" title="Tambah Akun">
         <i class="fa-solid fa-user-plus"></i> Tambah Akun
     </button>
 @endsection

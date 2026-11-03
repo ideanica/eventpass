@@ -11,7 +11,7 @@
 @endsection
 
 @section('topbar-actions')
-    <a href="{{ route('admin.entitlements.assign.form') }}" class="btn btn-primary btn-sm">
+    <a href="{{ route('admin.entitlements.assign.form') }}" class="btn btn-primary btn-sm" title="Alokasi Paket Baru">
         <i class="fa-solid fa-plus"></i> Alokasi Paket Baru
     </a>
 @endsection

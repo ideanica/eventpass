@@ -12,7 +12,7 @@
 @endsection
 
 @section('topbar-actions')
-    <a href="{{ route('admin.plans.edit', $plan) }}" class="btn btn-primary btn-sm">
+    <a href="{{ route('admin.plans.edit', $plan) }}" class="btn btn-primary btn-sm" title="Ubah Plan">
         <i class="fa-solid fa-pen"></i> Ubah Plan
     </a>
 @endsection

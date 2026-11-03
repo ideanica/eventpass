@@ -83,7 +83,7 @@
         /* ===== PAGE HEADER & BREADCRUMB ===== */
         .page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
         .page-title { font-size: 20px; font-weight: 600; color: var(--text); }
-        .page-crumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); }
+        .page-crumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); flex-wrap: wrap; }
         .page-crumb a { color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px; }
         .page-crumb a:hover { color: var(--primary); }
         .page-crumb i { font-size: 10px; color: var(--text-light); }
@@ -204,7 +204,7 @@
         .empty-state p { font-size: 13px; }
 
         /* ===== EVENT CARDS ===== */
-        .events-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+        .events-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 18px; }
         .event-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: box-shadow .2s; }
         .event-card:hover { box-shadow: var(--shadow-md); }
         .event-card-banner { background: linear-gradient(135deg, #e0e7ff, #c7d2fe); height: 80px; display: flex; align-items: center; justify-content: center; font-size: 38px; color: var(--primary); }
@@ -291,12 +291,12 @@
             .topbar-actions { order: 2; }
             .topbar-search { order: 3; flex-basis: 100%; max-width: none; height: 40px; }
             .topbar-actions .btn { height: 38px; padding: 0 12px; font-size: 13px; }
+            .topbar-actions { flex-wrap: wrap; justify-content: flex-end; row-gap: 8px; }
             .btn-icon { width: 38px; height: 38px; font-size: 15px; }
             .um-avatar { width: 38px; height: 38px; font-size: 13px; }
             .page-body { padding: 16px; }
             .page-title { font-size: 18px; }
             .card { padding: 16px; }
-            .events-grid { grid-template-columns: 1fr; }
             .form-row { grid-template-columns: 1fr; }
             .feature-grid { grid-template-columns: 1fr; }
             .modal { padding: 22px 18px; }
@@ -312,6 +312,10 @@
             .stats-grid { grid-template-columns: 1fr 1fr; }
             .stat-value { font-size: 22px; }
             .topbar { padding: 8px 12px; }
+            /* Tombol aksi topbar jadi icon-only supaya muat satu baris */
+            .topbar-actions { gap: 8px; }
+            .topbar-actions .btn { font-size: 0; padding: 0 10px; height: 38px; }
+            .topbar-actions .btn > i { font-size: 14px; }
             .page-body { padding: 12px; }
             .modal-backdrop { padding: 10px; }
             .um-menu, .notif-dropdown { max-width: calc(100vw - 24px); }

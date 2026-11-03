@@ -11,7 +11,7 @@
 @endsection
 
 @section('topbar-actions')
-    <a href="{{ route('admin.plans.create') }}" class="btn btn-primary btn-sm">
+    <a href="{{ route('admin.plans.create') }}" class="btn btn-primary btn-sm" title="Tambah Plan">
         <i class="fa-solid fa-plus"></i> Tambah Plan
     </a>
 @endsection

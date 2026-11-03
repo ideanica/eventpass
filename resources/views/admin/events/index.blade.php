@@ -12,10 +12,10 @@
 
 @section('topbar-actions')
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a href="{{ route('admin.entitlements.index') }}" class="btn btn-secondary btn-sm">
+        <a href="{{ route('admin.entitlements.index') }}" class="btn btn-secondary btn-sm" title="Alokasi Paket">
             <i class="fa-solid fa-clipboard-list"></i> Alokasi Paket
         </a>
-        <a href="{{ route('admin.events.create') }}" class="btn btn-primary btn-sm">
+        <a href="{{ route('admin.events.create') }}" class="btn btn-primary btn-sm" title="Buat Event Baru">
             <i class="fa-solid fa-plus"></i> Buat Event Baru
         </a>
     </div>

@@ -5,7 +5,7 @@
 
 @section('topbar-actions')
     @can('create', App\Models\Event::class)
-        <a href="{{ route('admin.events.create') }}" class="btn btn-primary btn-sm">
+        <a href="{{ route('admin.events.create') }}" class="btn btn-primary btn-sm" title="{{ __('app.event.add') }}">
             <i class="fa-solid fa-plus"></i> {{ __('app.event.add') }}
         </a>
     @endcan
@@ -44,7 +44,7 @@
 
 /* Meta row: date + venue — compact, same line */
 .event-card-meta {
-    display: flex; flex-direction: column; gap: 4px;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
     font-size: 12.5px; color: var(--text-muted);
 }
 .event-meta-row { display: flex; align-items: center; gap: 6px; }
@@ -116,7 +116,7 @@ html.dark .event-card-stat { border-color: var(--border); }
             $pct = $event->guests_count > 0 ? round(($event->checked_in_count / $event->guests_count) * 100) : 0;
         @endphp
         <div class="event-card">
-            {{-- Accent strip —}}
+            {{-- Accent strip --}}
             <div class="event-card-strip {{ $stripClass }}"></div>
 
             <div class="event-card-body">

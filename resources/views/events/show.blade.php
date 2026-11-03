@@ -5,7 +5,7 @@
 
 @section('topbar-actions')
     @if($entitlement?->hasFeature('qr_scanner'))
-        <a href="{{ route('events.scanner', $event) }}" class="btn btn-success btn-sm">
+        <a href="{{ route('events.scanner', $event) }}" class="btn btn-success btn-sm" title="{{ __('app.event.scanner') }}">
             <i class="fa-solid fa-qrcode"></i> {{ __('app.event.scanner') }}
         </a>
     @else
@@ -13,7 +13,7 @@
             <i class="fa-solid fa-qrcode"></i> {{ __('app.event.scanner') }}
         </span>
     @endif
-    <a href="{{ route('events.edit', $event) }}" class="btn btn-secondary btn-sm">
+    <a href="{{ route('events.edit', $event) }}" class="btn btn-secondary btn-sm" title="{{ __('app.action.edit') }}">
         <i class="fa-solid fa-pen"></i> {{ __('app.action.edit') }}
     </a>
 @endsection

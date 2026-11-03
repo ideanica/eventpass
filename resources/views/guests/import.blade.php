@@ -36,7 +36,7 @@
     </div>
 </div>
 
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:900px;">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:20px;max-width:900px;">
     <div class="card">
         <div class="card-header">
             <span class="card-title"><i class="fa-solid fa-file-import" style="color:var(--primary);margin-right:8px;"></i>{{ __('app.guest.import_upload_title') }}</span>
