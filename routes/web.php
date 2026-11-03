@@ -14,11 +14,24 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\StaffPortalController;
 use App\Http\Controllers\SubscriptionController;
+use App\Models\Plan;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Route;
 
 // Landing page publik — pengguna yang sudah login diarahkan ke dashboard
 Route::get('/', function () {
-    return auth()->check() ? redirect()->route('dashboard') : view('landing');
+    if (auth()->check()) {
+        return redirect()->route('dashboard');
+    }
+
+    try {
+        $plans = Plan::available()->get();
+    } catch (QueryException) {
+        // Landing harus tetap tampil meski basis data sedang tidak bisa diakses.
+        $plans = collect();
+    }
+
+    return view('landing', ['plans' => $plans]);
 })->name('landing');
 
 // Auth

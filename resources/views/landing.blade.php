@@ -7,7 +7,7 @@
     <meta name="description" content="EventPass: platform manajemen event dengan undangan digital, RSVP, QR code, dan scanner check-in.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&family=DM+Sans:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <style>
         :root {
@@ -46,9 +46,6 @@
         .btn.ghost { background: transparent; color: var(--text-2); border: 1px solid var(--hairline); }
         .btn.ghost:hover { border-color: #cbd5e1; background: #f8fafc; color: var(--text); }
         .btn.sm { height: 36px; padding: 0 18px; font-size: 14px; }
-        .nav-cta { margin-left: 10px; }
-        .hamburger { display: none; width: 40px; height: 40px; border: 1px solid var(--hairline); border-radius: 10px; background: #fff; cursor: pointer; place-items: center; }
-        .hamburger i { font-size: 15px; color: var(--text); }
 
         /* ===== HERO ===== */
         .hero { position: relative; padding-top: 168px; padding-bottom: 72px; text-align: center; overflow: hidden; }
@@ -63,32 +60,36 @@
         .hero-cta { margin-top: 38px; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 
         /* ===== PERKS ===== */
-        .perks { margin-top: 64px; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--hairline); }
-        .perk { padding: 26px 24px; text-align: left; }
-        .perk + .perk { border-left: 1px solid var(--hairline); }
-        .perk h6 { font-size: 15.5px; font-weight: 700; color: var(--text); }
+        .perks { margin-top: 64px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        .perk { padding: 24px 22px; text-align: left; border: 1px solid var(--hairline); border-radius: 16px; background: #fff; transition: box-shadow .2s, border-color .2s, transform .2s; }
+        .perk:hover { border-color: #cbd5e1; box-shadow: 0 16px 32px -20px rgba(15, 23, 42, .22); transform: translateY(-2px); }
+        .perk-icon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 16px; }
+        .perk-icon.invite { background: var(--primary-soft); color: var(--primary); }
+        .perk-icon.speed { background: #ecfeff; color: #0891b2; }
+        .perk-icon.heart { background: #fdf2f8; color: #db2777; }
+        .perk h6 { margin-top: 16px; font-size: 15.5px; font-weight: 700; color: var(--text); }
         .perk p { margin-top: 5px; font-size: 14px; line-height: 1.55; color: var(--muted); }
 
-        /* ===== LOGO WALL ===== */
-        .logos { margin-top: 56px; padding-bottom: 8px; }
-        .logo-wall { display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; }
-        .logo-cell { display: flex; justify-content: center; padding: 12px 8px; min-width: 0; }
-        .logo-cell img { height: 30px; width: auto; max-width: 100%; filter: grayscale(1); opacity: .55; transition: filter .2s, opacity .2s; }
-        .logo-cell:hover img { filter: grayscale(0); opacity: 1; }
-        .logo-wordmark { display: flex; align-items: center; justify-content: center; font-family: 'DM Sans', sans-serif; font-size: 21px; font-weight: 700; line-height: 1; letter-spacing: -1.2px; color: #125ce8; text-transform: lowercase; white-space: nowrap; filter: grayscale(1); opacity: .55; transition: filter .2s, opacity .2s; }
-        .logo-cell:hover .logo-wordmark { filter: grayscale(0); opacity: 1; }
-        .logo-wordmark .wd-dot { color: #facc00; }
-        .logo-wordmark .wd-caption { display: block; padding-top: 4px; font-size: 7px; font-weight: 500; letter-spacing: .4px; color: #1760db; text-transform: uppercase; }
-        .logo-wordmark .wd-text { display: block; }
+        /* ===== PLANS ===== */
+        .plans { margin-top: 80px; padding-bottom: 96px; }
+        .plans-head { text-align: center; }
+        .plans-head h2 { margin-top: 16px; font-size: clamp(26px, 4vw, 34px); font-weight: 800; letter-spacing: -.03em; }
+        .plans-head p { margin-top: 10px; font-size: 15px; color: var(--muted); }
+        .plan-grid { margin-top: 36px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: stretch; }
+        .plan-card { display: flex; flex-direction: column; border: 1px solid var(--hairline); border-radius: 16px; padding: 24px 20px; background: #fff; transition: box-shadow .2s, border-color .2s; }
+        .plan-card:hover { border-color: #cbd5e1; box-shadow: 0 16px 32px -20px rgba(15, 23, 42, .2); }
+        .plan-name { font-size: 15px; font-weight: 700; color: var(--text); }
+        .plan-price { margin-top: 14px; font-size: 24px; font-weight: 800; letter-spacing: -.03em; color: var(--text); }
+        .plan-price span { font-size: 12.5px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+        .plan-desc { margin-top: 8px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+        .plan-list { margin: 16px 0 20px; display: grid; gap: 9px; }
+        .plan-list li { list-style: none; display: flex; gap: 9px; align-items: flex-start; font-size: 13.5px; color: var(--text-2); }
+        .plan-list i { margin-top: 3px; font-size: 11px; color: var(--primary); }
+        .plan-card .btn { margin-top: auto; width: 100%; }
 
         /* ===== RESPONSIVE ===== */
         @media (max-width: 860px) {
-            .nav-links { position: fixed; top: 84px; left: 16px; right: 16px; flex-direction: column; align-items: stretch; gap: 6px; background: #fff; border: 1px solid var(--hairline); border-radius: 16px; padding: 14px; box-shadow: 0 24px 48px -16px rgba(15, 23, 42, .18); opacity: 0; visibility: hidden; transform: translateY(-6px); transition: all .25s; }
-            .nav.open .nav-links { opacity: 1; visibility: visible; transform: none; }
-            .nav-links a.link { padding: 12px 14px; }
-            .nav-cta { margin: 6px 0 0; justify-content: center; }
-            .hamburger { display: grid; }
-            .logo-wall { grid-template-columns: repeat(3, 1fr); gap: 18px 0; }
+            .plan-grid { grid-template-columns: repeat(2, 1fr); }
         }
         @media (max-width: 640px) {
             .hero { padding-top: 148px; padding-bottom: 56px; }
@@ -96,11 +97,8 @@
             .hero-cta { margin-top: 30px; }
             .hero-cta .btn { width: 100%; }
             .perks { margin-top: 48px; grid-template-columns: 1fr; }
-            .perk + .perk { border-left: none; border-top: 1px solid var(--hairline); }
-            .logos { margin-top: 44px; }
-            .logo-cell img { height: 24px; }
-            .logo-wordmark { font-size: 18px; }
-            .logo-wordmark .wd-caption { font-size: 6.5px; }
+            .plans { margin-top: 56px; padding-bottom: 64px; }
+            .plan-grid { grid-template-columns: 1fr; }
         }
         @media (max-width: 400px) {
             .nav-inner { padding: 16px 0; }
@@ -108,10 +106,6 @@
             .brand-mark { width: 26px; height: 26px; }
             .hero { padding-top: 128px; }
             .hero h1 { font-size: 31px; letter-spacing: -.03em; }
-            .logo-wall { grid-template-columns: repeat(2, 1fr); gap: 16px 0; }
-            .logo-cell img { height: 22px; }
-            .logo-wordmark { font-size: 16px; }
-            .logo-wordmark .wd-caption { font-size: 6px; }
         }
     </style>
 </head>
@@ -124,13 +118,8 @@
                     <span class="brand-name">Event<span>Pass</span></span>
                 </a>
                 <div class="nav-links" id="navlinks">
-                    <a class="link" href="#home">Beranda</a>
                     <a class="link" href="/login">Masuk</a>
-                    <a class="btn primary sm nav-cta" href="/register">Mulai Sekarang</a>
                 </div>
-                <button aria-label="Buka menu" class="hamburger" id="hamburger" type="button">
-                    <i class="fa-solid fa-bars" aria-hidden="true"></i>
-                </button>
             </div>
         </div>
     </nav>
@@ -142,41 +131,65 @@
             <h1>Kelola event &amp; tamu dengan <em>check-in secepat scan.</em></h1>
             <p class="lead">Undangan digital, RSVP, QR code pribadi, dan scanner real-time untuk panitia — semua dalam satu platform.</p>
             <div class="hero-cta">
-                <a href="/register" class="btn primary">Mulai sekarang <i class="fa-solid fa-arrow-right" style="font-size:13px;"></i></a>
-                <a href="/login" class="btn ghost">Sudah punya akun? Masuk</a>
+                <a href="/login" class="btn primary">Masuk ke dasbor <i class="fa-solid fa-arrow-right" style="font-size:13px;"></i></a>
+                <a href="#paket" class="btn ghost">Lihat paket</a>
             </div>
 
             <div class="perks">
                 <div class="perk">
+                    <span class="perk-icon invite" aria-hidden="true"><i class="fa-solid fa-tags"></i></span>
                     <h6>Harga paket fleksibel</h6>
                     <p>Bayar per event, tanpa kontrak panjang.</p>
                 </div>
                 <div class="perk">
+                    <span class="perk-icon speed" aria-hidden="true"><i class="fa-solid fa-bolt"></i></span>
                     <h6>Check-in tercepat</h6>
                     <p>Scan QR atau manual dengan satu perangkat.</p>
                 </div>
                 <div class="perk">
+                    <span class="perk-icon heart" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span>
                     <h6>Dibuat untuk hari-H</h6>
                     <p>Antarmuka yang dimengerti panitia lapangan.</p>
                 </div>
             </div>
-
-            <div class="logos">
-                <div class="logo-wall" aria-label="Daftar klien">
-                    <div class="logo-cell"><img src="/images/clients/microsoft.svg" alt="Microsoft" loading="lazy"></div>
-                    <div class="logo-cell"><img src="/images/clients/google.svg" alt="Google" loading="lazy"></div>
-                    <div class="logo-cell"><img src="/images/clients/google-cloud.svg" alt="Google Cloud" loading="lazy"></div>
-                    <div class="logo-cell"><span class="logo-wordmark" role="img" aria-label="Coignitive"><span class="wd-text">coignitive<span class="wd-dot">.</span><span class="wd-caption">IT Creative Workspace</span></span></span></div>
-                    <div class="logo-cell"><span class="logo-wordmark" role="img" aria-label="Creatiox"><span class="wd-text">creatiox<span class="wd-dot">.</span></span></span></div>
-                </div>
-            </div>
         </div>
+        @if ($plans->isNotEmpty())
+        <section id="paket" class="plans container">
+            <div class="plans-head">
+                <span class="eyebrow">Paket Harga</span>
+                <h2>Pilih paket sesuai skala event Anda</h2>
+                <p>Bayar per event, tanpa kontrak panjang.</p>
+            </div>
+            <div class="plan-grid">
+                @foreach ($plans as $plan)
+                <div class="plan-card">
+                    <div class="plan-name">{{ $plan->name }}</div>
+                    <div class="plan-price">{{ $plan->priceLabel() }}@if ((int) $plan->price > 0)<span> / event</span>@endif</div>
+                    <p class="plan-desc">{{ $plan->description }}</p>
+                    <ul class="plan-list">
+                        <li><i class="fa-solid fa-check" aria-hidden="true"></i>{{ number_format((int) ($plan->max_invitations ?? $plan->max_guests), 0, ',', '.') }} undangan digital</li>
+                        <li><i class="fa-solid fa-check" aria-hidden="true"></i>{{ $plan->max_staff ? $plan->max_staff.' staf panitia' : 'Staf tanpa batas' }}</li>
+                        <li><i class="fa-solid fa-check" aria-hidden="true"></i>{{ $plan->max_event_duration_days ? 'Event sampai '.$plan->max_event_duration_days.' hari' : 'Durasi event tanpa batas' }}</li>
+                        @if ($plan->hasFeature('guest_export'))
+                        <li><i class="fa-solid fa-check" aria-hidden="true"></i>Ekspor data tamu</li>
+                        @endif
+                        @if ($plan->hasFeature('attendance_reports'))
+                        <li><i class="fa-solid fa-check" aria-hidden="true"></i>Laporan kehadiran</li>
+                        @endif
+                        @if ($plan->hasFeature('custom_branding'))
+                        <li><i class="fa-solid fa-check" aria-hidden="true"></i>Custom branding</li>
+                        @endif
+                    </ul>
+                    @php
+                        $waPrice = (int) $plan->price > 0 ? ' ('.$plan->priceLabel().' per event)' : '';
+                        $waHref = 'https://wa.me/6289616366135?text='.rawurlencode("Halo, saya tertarik dengan paket {$plan->name}{$waPrice} di EventPass. Mohon info cara pemesanannya.");
+                    @endphp
+                    <a href="{{ $waHref }}" class="btn ghost sm" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Pilih paket</a>
+                </div>
+                @endforeach
+            </div>
+        </section>
+        @endif
     </main>
-
-    <script>
-        const nav = document.getElementById('nav');
-        document.getElementById('hamburger').addEventListener('click', () => nav.classList.toggle('open'));
-        document.querySelectorAll('#navlinks a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
-    </script>
 </body>
 </html>
