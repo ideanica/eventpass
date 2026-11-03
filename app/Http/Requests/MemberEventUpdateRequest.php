@@ -30,7 +30,9 @@ class MemberEventUpdateRequest extends FormRequest
             'venue_name' => 'nullable|string|max:255',
             'venue_address' => 'nullable|string',
             'allow_plus_one' => 'nullable|boolean',
-            'status' => 'required|in:draft,upcoming,ongoing,completed,archived',
+            // Status nullable: admin boleh mengubah; organizer mengirim nilai saat ini
+            // (atau tidak mengirim sama sekali). Nilai luar rentang dianggap tidak valid.
+            'status' => 'nullable|in:draft,upcoming,ongoing,completed,archived',
             // Branding hanya boleh diubah bila paket event punya fitur custom_branding.
             'brand_color' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'brand_logo_url' => ['nullable', 'string', 'url', 'max:500'],

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class Organizer extends Model
 {
@@ -12,6 +13,11 @@ class Organizer extends Model
     public function events(): HasMany
     {
         return $this->hasMany(Event::class);
+    }
+
+    public function entitlements(): HasManyThrough
+    {
+        return $this->hasManyThrough(EventEntitlement::class, Event::class);
     }
 
     public function user()

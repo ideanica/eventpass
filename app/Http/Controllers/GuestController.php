@@ -38,26 +38,28 @@ class GuestController extends Controller
 
         $this->entitlements->assertOperational($event);
 
-        // Otomatisasi kuota tamu berdasarkan setingan allow_plus_one di event
-        // Jika allow_plus_one = false, kuota wajib 1 orang (tidak boleh membawa plus one)
-        // Jika allow_plus_one = true, kuota boleh 1-99 (bisa membawa tamu tambahan)
         $allowPlusOne = (bool) ($event->allow_plus_one ?? false);
-        $rawQuota = $request->input('quota');
-        $quota = $rawQuota !== null ? (int) $rawQuota : 1;
 
-        if (! $allowPlusOne && $quota > 1) {
-            $quota = 1; // Auto-set ke 1 bila plus one tidak diaktifkan
-        }
+        // Validasi kuota dengan batasan yang tepat berdasarkan allow_plus_one.
+        // Dengan cara ini, jika quota > 1 dikirim saat plus_one=false, validasi gagal
+        // dengan pesan yang jelas — bukan silently di-clamp tanpa feedback.
+        $maxQuota = $allowPlusOne ? 99 : 1;
 
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'phone' => 'nullable|string|max:40',
             'email' => 'nullable|email|max:255',
             'category' => 'nullable|string|max:80',
-            'quota' => 'nullable|integer|min:1|max:99',
+            'quota' => "nullable|integer|min:1|max:{$maxQuota}",
             'rsvp_status' => 'nullable|in:pending,attending,declined',
             'notes' => 'nullable|string',
+        ], [
+            'quota.max' => $allowPlusOne
+                ? 'Kuota tamu maksimal 99 orang.'
+                : 'Event ini tidak mengizinkan plus one — kuota tamu hanya 1 orang.',
         ]);
+
+        $quota = (int) ($data['quota'] ?? 1);
 
         $data['event_id'] = $event->id;
         $data['qr_token'] = Str::random(32);
@@ -81,14 +83,21 @@ class GuestController extends Controller
 
         $this->entitlements->assertOperational($event);
 
+        $allowPlusOne = (bool) ($event->allow_plus_one ?? false);
+        $maxQuota = $allowPlusOne ? 99 : 1;
+
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'phone' => 'nullable|string|max:40',
             'email' => 'nullable|email|max:255',
             'category' => 'nullable|string|max:80',
-            'quota' => 'nullable|integer|min:1|max:99',
+            'quota' => "nullable|integer|min:1|max:{$maxQuota}",
             'rsvp_status' => 'nullable|in:pending,attending,declined',
             'notes' => 'nullable|string',
+        ], [
+            'quota.max' => $allowPlusOne
+                ? 'Kuota tamu maksimal 99 orang.'
+                : 'Event ini tidak mengizinkan plus one — kuota tamu hanya 1 orang.',
         ]);
 
         $newQuota = (int) ($data['quota'] ?? $guest->quota);
@@ -125,7 +134,15 @@ class GuestController extends Controller
         $event = $guest->event;
 
         $attendees = max(1, (int) $guest->quota);
-        $this->entitlements->validateCheckinOperation($event, $guest, $attendees, manual: true);
+
+        // Cek fitur dan entitlement saja di luar transaksi (cepat, tanpa lock).
+        // validateCheckIn (quota capacity) dijalankan di dalam transaksi pada row
+        // yang sudah di-lock agar tidak ada race condition.
+        $this->entitlements->assertFeature($event, 'manual_checkin');
+        $decision = $this->entitlements->decide($event, 'manual_checkin');
+        if (! $decision['allowed']) {
+            throw new \App\Services\Exceptions\EntitlementBlockedException($decision['message'], $decision['state']);
+        }
 
         $data = $request->validate([
             'reason' => ['required', 'string', 'min:5', 'max:500'],
@@ -285,21 +302,34 @@ class GuestController extends Controller
         }
         fgetcsv($handle); // header
 
+        $allowPlusOne = (bool) ($event->allow_plus_one ?? false);
+        $maxQuota = $allowPlusOne ? 99 : 1;
+
         $rows = [];
+        $quotaErrors = [];
         while (($row = fgetcsv($handle)) !== false) {
             if (empty($row[0])) {
                 continue;
+            }
+            $rawQuota = max(1, (int) ($row[4] ?? 1));
+            if ($rawQuota > $maxQuota) {
+                $quotaErrors[] = 'Baris "'.trim((string) $row[0]).'" memiliki quota '.$rawQuota.' — event ini tidak mengizinkan pendamping (maks. 1).';
             }
             $rows[] = [
                 'name' => trim((string) $row[0]),
                 'phone' => $row[1] ?? null,
                 'email' => $row[2] ?? null,
                 'category' => ($row[3] ?? '') !== '' ? $row[3] : 'Regular',
-                'quota' => max(1, (int) ($row[4] ?? 1)),
+                'quota' => min($rawQuota, $maxQuota),
                 'notes' => $row[5] ?? null,
             ];
         }
         fclose($handle);
+
+        if ($quotaErrors !== []) {
+            return redirect()->route('guests.import.form', $event)
+                ->with('error', 'Import ditolak — '.count($quotaErrors).' baris memiliki quota melebihi batas: '.implode('; ', array_slice($quotaErrors, 0, 3)).(count($quotaErrors) > 3 ? '...' : ''));
+        }
 
         if ($rows === []) {
             return redirect()->route('events.show', $event)->with('error', 'CSV kosong atau tidak memiliki baris data (kolom pertama harus nama tamu).');

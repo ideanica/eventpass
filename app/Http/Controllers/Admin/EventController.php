@@ -130,9 +130,10 @@ class EventController extends Controller
         $oldStatus = (string) $event->status;
         $event->update($data);
 
-        if ($entitlement !== null) {
-            $this->entitlements->onStatusTransition($event, $oldStatus, (string) $data['status']);
-        }
+        // Panggil onStatusTransition selalu (termasuk saat entitlement null) agar
+        // auto-provision baseline entitlement, deaktivasi staf, dan side-effect lain
+        // tetap berjalan pada transisi status yang dipicu admin.
+        $this->entitlements->onStatusTransition($event, $oldStatus, (string) $data['status']);
 
         $recalc = $scheduleChanged ? $this->entitlements->onScheduleChanged($event) : ['changed' => false];
 

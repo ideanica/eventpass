@@ -35,8 +35,10 @@ class SubscriptionController extends Controller
         // Admin boleh melihat sebagai pratinjau halaman organizer.
         abort_unless(Auth::user()->isAdmin() || $event->organizer_id === $this->organizer()->id, 404);
 
-        $entitlement = $this->entitlements->assertReadable($event);
-        $remaining = $this->usage->remaining($event, $this->usage->usage($event));
+        // Gunakan current() (nullable) bukan assertReadable() agar tidak crash
+        // saat event belum punya entitlement — tampilkan halaman dengan pesan kosong.
+        $entitlement = $this->entitlements->current($event);
+        $remaining = $entitlement !== null ? $this->usage->remaining($event, $this->usage->usage($event)) : [];
         $staff = $event->staff()->orderBy('name')->get();
         $staffOps = $this->entitlements->decide($event, 'staff');
 

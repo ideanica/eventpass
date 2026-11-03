@@ -20,18 +20,67 @@
 <div class="card">
     <div class="card-header">
         <span class="card-title"><i class="fa-solid fa-layer-group" style="color:var(--primary);margin-right:8px;"></i>Daftar Plan ({{ $plans->count() }})</span>
-        <form method="GET" action="{{ route('admin.plans.index') }}" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <select name="status" onchange="this.form.submit()" data-select2-class="filter-sm" data-select2-width="160px">
-                <option value="">Semua status</option>
-                @foreach(['active','inactive','archived'] as $s)
-                <option value="{{ $s }}" {{ request('status') === $s ? 'selected' : '' }}>{{ ucfirst($s) }}</option>
-                @endforeach
-            </select>
-            @if(request()->has('status'))
-                <a href="{{ route('admin.plans.index') }}" class="btn btn-secondary btn-sm"><i class="fa-solid fa-rotate-left"></i> Reset</a>
-            @endif
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            {{-- Desktop filter --}}
+            <form id="planFilterFormDesktop" method="GET" action="{{ route('admin.plans.index') }}" style="display:flex;gap:8px;align-items:center;">
+                <div id="planFilterDesktopFields" style="display:flex;gap:8px;">
+                    <select name="status" onchange="this.form.submit()" data-select2-class="filter-sm" data-select2-width="160px">
+                        <option value="">Semua status</option>
+                        @foreach(['active','inactive','archived'] as $s)
+                        <option value="{{ $s }}" {{ request('status') === $s ? 'selected' : '' }}>{{ ucfirst($s) }}</option>
+                        @endforeach
+                    </select>
+                    @if(request()->has('status'))
+                        <a href="{{ route('admin.plans.index') }}" class="btn btn-secondary btn-sm"><i class="fa-solid fa-rotate-left"></i> Reset</a>
+                    @endif
+                </div>
+            </form>
+            {{-- Mobile filter button --}}
+            <button type="button" class="btn btn-secondary btn-sm" id="planFilterToggle" onclick="togglePlanFilter()" style="display:none;">
+                <i class="fa-solid fa-sliders"></i> Filter
+                @if(request()->has('status'))<span class="badge badge-blue" style="font-size:10px;padding:2px 6px;margin-left:2px;">aktif</span>@endif
+            </button>
+        </div>
+    </div>
+    {{-- Mobile filter panel --}}
+    <div id="planFilterPanel" style="display:none;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--page-bg);">
+        <form method="GET" action="{{ route('admin.plans.index') }}">
+            <div style="margin-bottom:10px;">
+                <div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;margin-bottom:5px;">Status</div>
+                <select name="status" class="form-control" style="height:36px;font-size:13px;">
+                    <option value="">Semua</option>
+                    @foreach(['active','inactive','archived'] as $s)
+                    <option value="{{ $s }}" {{ request('status') === $s ? 'selected' : '' }}>{{ ucfirst($s) }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div style="display:flex;gap:6px;justify-content:flex-end;">
+                <a href="{{ route('admin.plans.index') }}" class="btn btn-secondary btn-xs"><i class="fa-solid fa-rotate-left"></i> Reset</a>
+                <button type="submit" class="btn btn-primary btn-xs"><i class="fa-solid fa-check"></i> Terapkan</button>
+            </div>
         </form>
     </div>
+
+@push('scripts')
+<script>
+function togglePlanFilter() {
+    const panel = document.getElementById('planFilterPanel');
+    const btn   = document.getElementById('planFilterToggle');
+    const open  = panel.style.display === 'none' || !panel.style.display;
+    panel.style.display = open ? 'block' : 'none';
+    btn.querySelector('i').className = open ? 'fa-solid fa-xmark' : 'fa-solid fa-sliders';
+}
+(function () {
+    const mq = window.matchMedia('(max-width: 768px)');
+    function apply(e) {
+        document.getElementById('planFilterDesktopFields').style.display = e.matches ? 'none' : '';
+        document.getElementById('planFilterToggle').style.display        = e.matches ? '' : 'none';
+    }
+    apply(mq);
+    mq.addEventListener('change', apply);
+})();
+</script>
+@endpush
 
     <div class="table-wrap">
         <table>

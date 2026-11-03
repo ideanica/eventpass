@@ -7,6 +7,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\GuestController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RsvpController;
 use App\Http\Controllers\SearchController;
@@ -29,6 +30,15 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
+
+// Language switch (public, no auth needed)
+Route::post('/lang', [ProfileController::class, 'switchLanguage'])->name('lang.switch');
+
+// Profile / account settings
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+});
 
 // Public guest ticket page (no auth required)
 Route::get('/invitation/{token}', [GuestController::class, 'publicGuest'])->name('guest.public');

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Undangan Staf — EventPass</title>
+    <title>{{ __('app.staff.invite_page_title') }}</title>
     <script>try{if(JSON.parse(localStorage.getItem('darkMode'))===true)document.documentElement.classList.add('dark')}catch(e){}</script>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -61,42 +61,42 @@
         </div>
 
         <div class="detail-box">
-            <div class="detail-row"><span>Event</span><span>{{ $staff->event?->name ?? '—' }}</span></div>
-            <div class="detail-row"><span>Nama</span><span>{{ $staff->name }}</span></div>
-            <div class="detail-row"><span>Peran</span><span>{{ $staff->role ?: 'Panitia' }}</span></div>
-            <div class="detail-row"><span>Email</span><span>{{ $staff->email }}</span></div>
+            <div class="detail-row"><span>{{ __('app.nav.events') }}</span><span>{{ $staff->event?->name ?? '—' }}</span></div>
+            <div class="detail-row"><span>{{ __('app.profile.name') }}</span><span>{{ $staff->name }}</span></div>
+            <div class="detail-row"><span>{{ __('app.subscription.role') }}</span><span>{{ $staff->role ?: __('app.subscription.default_role') }}</span></div>
+            <div class="detail-row"><span>{{ __('app.guest.email') }}</span><span>{{ $staff->email }}</span></div>
         </div>
 
         @if($staff->status === \App\Models\Staff::STATUS_ACTIVE)
             <div class="info-banner">
                 <i class="fa-solid fa-circle-check" style="margin-top:2px;"></i>
-                <span>Undangan ini <strong>sudah diterima</strong>{{ $staff->user_id ? ' sebagai '.e($staff->user?->name ?? 'akun staf') : '' }}. Silakan masuk dan buka scanner event dari menu.</span>
+                <span>{!! __('app.staff.invite_accepted', ['extra' => $staff->user_id ? __('app.staff.invite_accepted_as', ['name' => e($staff->user?->name ?? '')]) : '']) !!}</span>
             </div>
-            <a href="{{ route('login') }}" class="btn-primary" style="text-decoration:none;"><i class="fa-solid fa-right-to-bracket"></i> Masuk</a>
+            <a href="{{ route('login') }}" class="btn-primary" style="text-decoration:none;"><i class="fa-solid fa-right-to-bracket"></i> {{ __('app.staff.login') }}</a>
 
         @elseif($staff->status === \App\Models\Staff::STATUS_INACTIVE)
             <div class="info-banner" style="background:#fffaeb;color:#93671a;border-color:#fec84b;">
                 <i class="fa-solid fa-circle-info" style="margin-top:2px;"></i>
-                <span>Akun staf untuk undangan ini <strong>sudah dinonaktifkan</strong> (event selesai atau dicabut panitia). Hubungi penyelenggara event bila akses perlu diaktifkan kembali.</span>
+                <span>{!! __('app.staff.invite_inactive') !!}</span>
             </div>
-            <a href="{{ route('login') }}" class="btn-secondary"><i class="fa-solid fa-right-to-bracket"></i> Ke Halaman Masuk</a>
+            <a href="{{ route('login') }}" class="btn-secondary"><i class="fa-solid fa-right-to-bracket"></i> {{ __('app.staff.to_login') }}</a>
 
         @elseif(auth()->check() && auth()->user()->role === 'staff')
-            <h1>Undangan Staf</h1>
-            <p class="sub">Halo <strong>{{ auth()->user()->name }}</strong>, Anda diundang sebagai staf untuk event di atas. Gunakan akun staff ini atau buat akun baru dengan email undangan.</p>
+            <h1>{{ __('app.staff.invite_heading') }}</h1>
+            <p class="sub">{!! __('app.staff.invite_greeting', ['name' => auth()->user()->name]) !!}</p>
             <form action="{{ route('staff.invite.attach', $staff->invite_token) }}" method="POST">
                 @csrf
-                <button type="submit" class="btn-primary"><i class="fa-solid fa-user-check"></i> Terima dengan akun ini</button>
+                <button type="submit" class="btn-primary"><i class="fa-solid fa-user-check"></i> {{ __('app.staff.accept_with_account') }}</button>
             </form>
-            <div class="divider-or">— atau —</div>
+            <div class="divider-or">{{ __('app.staff.or_separator') }}</div>
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
-                <button type="submit" class="btn-secondary"><i class="fa-solid fa-right-from-bracket"></i> Keluar &amp; daftar akun staff lain</button>
+                <button type="submit" class="btn-secondary"><i class="fa-solid fa-right-from-bracket"></i> {{ __('app.staff.logout_register_other') }}</button>
             </form>
 
         @else
-            <h1>Buat Akun Staff</h1>
-            <p class="sub">Anda diundang sebagai staf untuk event di atas. Email undangan sudah terisi — buat password untuk mengaktifkan akun staff Anda.</p>
+            <h1>{{ __('app.staff.create_account') }}</h1>
+            <p class="sub">{{ __('app.staff.invite_desc') }}</p>
 
             @if($errors->any())
                 <div class="alert">
@@ -108,30 +108,30 @@
             <form action="{{ route('staff.invite.register', $staff->invite_token) }}" method="POST">
                 @csrf
                 <div class="form-group">
-                    <label>Nama Lengkap <span class="req">*</span></label>
+                    <label>{{ __('app.staff.full_name') }} <span class="req">*</span></label>
                     <input type="text" name="name" class="form-control" value="{{ old('name', $staff->name) }}" required>
                     @error('name')<div class="error-msg">{{ $message }}</div>@enderror
                 </div>
                 <div class="form-group">
-                    <label>Password <span class="req">*</span></label>
+                    <label>{{ __('app.profile.password') }} <span class="req">*</span></label>
                     <div class="input-wrap">
-                        <input type="password" id="password" name="password" class="form-control" placeholder="Minimal 8 karakter" required style="padding-right:44px;">
-                        <button type="button" class="toggle-pass" data-target="password" aria-label="Tampilkan password"><i class="fa-regular fa-eye"></i></button>
+                        <input type="password" id="password" name="password" class="form-control" placeholder="{{ __('app.staff.min_8') }}" required style="padding-right:44px;">
+                        <button type="button" class="toggle-pass" data-target="password" aria-label="{{ __('app.staff.show_password') }}"><i class="fa-regular fa-eye"></i></button>
                     </div>
                     @error('password')<div class="error-msg">{{ $message }}</div>@enderror
                 </div>
                 <div class="form-group">
-                    <label>Konfirmasi Password <span class="req">*</span></label>
+                    <label>{{ __('app.profile.password_confirm') }} <span class="req">*</span></label>
                     <div class="input-wrap">
-                        <input type="password" id="password_confirmation" name="password_confirmation" class="form-control" placeholder="Ulangi password" required style="padding-right:44px;">
-                        <button type="button" class="toggle-pass" data-target="password_confirmation" aria-label="Tampilkan password"><i class="fa-regular fa-eye"></i></button>
+                        <input type="password" id="password_confirmation" name="password_confirmation" class="form-control" placeholder="{{ __('app.staff.repeat_password') }}" required style="padding-right:44px;">
+                        <button type="button" class="toggle-pass" data-target="password_confirmation" aria-label="{{ __('app.staff.show_password') }}"><i class="fa-regular fa-eye"></i></button>
                     </div>
                 </div>
-                <button type="submit" class="btn-primary"><i class="fa-solid fa-user-plus"></i> Daftar &amp; Terima Undangan</button>
+                <button type="submit" class="btn-primary"><i class="fa-solid fa-user-plus"></i> {!! __('app.staff.register_accept') !!}</button>
             </form>
         @endif
 
-        <div class="foot">Sudah punya akun staff? <a href="{{ route('login') }}">Masuk di sini</a></div>
+        <div class="foot">{{ __('app.staff.have_account') }} <a href="{{ route('login') }}">{{ __('app.staff.sign_in_here') }}</a></div>
     </div>
 
     <script>

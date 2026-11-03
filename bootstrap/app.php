@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\EnsureUserIsStaff;
 use App\Http\Middleware\RedirectStaffToOwnZone;
+use App\Http\Middleware\SetLocale;
 use App\Services\Exceptions\EventPassException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -17,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->web(append: [SetLocale::class]);
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
             'staff-only' => EnsureUserIsStaff::class,

@@ -33,7 +33,7 @@ class RsvpController extends Controller
                 .$event->rsvp_deadline->format('d M Y H.i').' WIB).';
         }
 
-        $decision = app(EntitlementService::class)->decide($event, 'rsvp_public');
+        $decision = $this->entitlements->decide($event, 'rsvp_public');
         if (! $decision['allowed']) {
             return $decision['message'];
         }
@@ -63,7 +63,9 @@ class RsvpController extends Controller
         }
 
         $event = $guest->event;
-        $maxAttendees = $guest->quota + ($event->allow_plus_one ? 1 : 0);
+        // quota sudah mencerminkan total orang yang diizinkan (termasuk plus one jika diaktifkan).
+        // Jangan tambahkan +1 lagi — itu double-count.
+        $maxAttendees = (int) $guest->quota;
 
         $data = $request->validate([
             'status' => 'required|in:attending,declined',

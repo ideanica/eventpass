@@ -6,22 +6,69 @@
 @section('topbar-actions')
     @if($entitlement?->hasFeature('qr_scanner'))
         <a href="{{ route('events.scanner', $event) }}" class="btn btn-success btn-sm">
-            <i class="fa-solid fa-qrcode"></i> Scanner
+            <i class="fa-solid fa-qrcode"></i> {{ __('app.event.scanner') }}
         </a>
     @else
-        <span class="btn btn-success btn-sm" style="opacity:.5;cursor:not-allowed;" title="Fitur Scanner QR tidak termasuk paket event ini.">
-            <i class="fa-solid fa-qrcode"></i> Scanner
+        <span class="btn btn-success btn-sm" style="opacity:.5;cursor:not-allowed;" title="{{ __('app.guest.scanner_disabled') }}">
+            <i class="fa-solid fa-qrcode"></i> {{ __('app.event.scanner') }}
         </span>
     @endif
     <a href="{{ route('events.edit', $event) }}" class="btn btn-secondary btn-sm">
-        <i class="fa-solid fa-pen"></i> Edit
+        <i class="fa-solid fa-pen"></i> {{ __('app.action.edit') }}
     </a>
 @endsection
 
+@push('styles')
+<style>
+/* ===== GUEST TABLE TOOLBAR ===== */
+.guest-toolbar {
+    display: flex; align-items: center; gap: 6px;
+    padding: 10px 16px 10px;
+    border-bottom: 1px solid var(--border);
+    background: var(--page-bg);
+    flex-wrap: wrap;
+}
+/* Semua elemen toolbar: tinggi 32px seragam */
+.guest-toolbar .form-control,
+.guest-toolbar .btn,
+.guest-toolbar .select2-container--default .select2-selection--single {
+    height: 32px !important;
+}
+.guest-toolbar .select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 30px !important;
+    font-size: 13px !important;
+}
+.guest-toolbar .select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 30px !important;
+}
+.guest-toolbar .btn { padding: 0 10px; font-size: 13px; }
+.guest-toolbar .tb-divider { width: 1px; height: 20px; background: var(--border); flex-shrink: 0; }
+.guest-toolbar .tb-select { min-width: 140px; max-width: 180px; }
+
+/* Mobile: sembunyikan toolbar, tampilkan 1 tombol */
+.tb-mobile-toggle { display: none; }
+@media (max-width: 768px) {
+    .guest-toolbar-desktop { display: none !important; }
+    .tb-mobile-toggle { display: inline-flex; }
+}
+
+/* Mobile filter panel */
+.guest-filter-panel {
+    display: none;
+    padding: 12px 16px 4px;
+    border-bottom: 1px solid var(--border);
+    background: var(--page-bg);
+}
+.guest-filter-panel.open { display: block; }
+.gfp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.gfp-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--text-muted); margin-bottom: 5px; }
+</style>
+@endpush
+
 @section('breadcrumb')
 <nav class="page-crumb" aria-label="Breadcrumb">
-    <a href="{{ route('dashboard') }}">Home</a><i class="fa-solid fa-angle-right"></i>
-    <a href="{{ route('events.index') }}">Events</a><i class="fa-solid fa-angle-right"></i>
+    <a href="{{ route('dashboard') }}">{{ __('app.nav.home') }}</a><i class="fa-solid fa-angle-right"></i>
+    <a href="{{ route('events.index') }}">{{ __('app.nav.events') }}</a><i class="fa-solid fa-angle-right"></i>
     <span class="current">{{ $event->name }}</span>
 </nav>
 @endsection
@@ -33,76 +80,154 @@
     // jadi aksi yang tidak diizinkan tidak ditawarkan, bukan hanya ditolak setelah diklik.
     $canQr = (bool) ($ops['qr']['allowed'] ?? false);
     $canManualCheckin = (bool) ($ops['manual_checkin']['allowed'] ?? false);
+    $allowPlusOne = (bool) ($event->allow_plus_one ?? false);
+    $maxQuota = $allowPlusOne ? 99 : 1;
 @endphp
 {{-- Panel paket & pemakaian (Phase 4) --}}
 @if($entitlement)
     @include('partials.event-usage-panel', ['event' => $event, 'entitlement' => $entitlement, 'remaining' => $remaining])
 @else
     <div class="card" style="margin-bottom:20px;">
-        <div class="card-title">Paket Event Ini</div>
-        <p style="font-size:13px;color:var(--text-muted);margin-top:8px;">Event ini belum memiliki alokasi paket. Hubungi admin untuk alokasi paket.</p>
+        <div class="card-title">{{ __('app.event.no_package_title') }}</div>
+        <p style="font-size:13px;color:var(--text-muted);margin-top:8px;">{{ __('app.event.no_package_desc') }}</p>
     </div>
 @endif
 
 {{-- Main card --}}
 <div class="card">
+    {{-- ===== CARD HEADER: title + Tambah Tamu ===== --}}
     <div class="card-header">
-        <span class="card-title"><i class="fa-solid fa-users" style="color:var(--primary);margin-right:8px;"></i>Daftar Tamu</span>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <select id="filterStatus" onchange="filterGuests()" data-select2-width="180px" data-select2-class="filter-sm">
-                <option value="">Semua Status Check-in</option>
-                <option value="checked_in">Sudah Check-in</option>
-                <option value="not_checked_in">Belum Check-in</option>
-            </select>
-            <select id="filterRsvp" onchange="filterGuests()" data-select2-width="180px" data-select2-class="filter-sm">
-                <option value="">Semua Status RSVP</option>
-                <option value="attending">Attending</option>
-                <option value="pending">Pending</option>
-                <option value="declined">Declined</option>
-            </select>
-            <div class="um-wrap" data-dropdown>
-                <button type="button" class="btn btn-secondary btn-sm btn-filter" aria-haspopup="menu" aria-expanded="false">
-                    <i class="fa-solid fa-list-check"></i> Aksi Tamu <i class="fa-solid fa-chevron-down" style="font-size:11px;margin-left:4px;"></i>
-                </button>
-                <div class="um-menu" role="menu" style="width:230px;">
-                    @if($entitlement?->hasFeature('guest_export'))
-                        <a href="{{ route('guests.export', $event) }}" role="menuitem" class="um-item">
-                            <i class="fa-solid fa-file-csv"></i> Ekspor CSV
-                        </a>
-                    @endif
-                    @if($entitlement?->hasFeature('attendance_reports'))
-                        <a href="{{ route('events.reports', $event) }}" role="menuitem" class="um-item">
-                            <i class="fa-solid fa-chart-column"></i> Laporan Kehadiran
-                        </a>
-                    @endif
-                    @if($ops['import']['allowed'])
-                        <a href="{{ route('guests.import.form', $event) }}" role="menuitem" class="um-item">
-                            <i class="fa-solid fa-file-import"></i> Import CSV
-                        </a>
-                    @else
-                        <span class="um-item" role="menuitem" style="opacity:.5;cursor:not-allowed;" title="{{ $ops['import']['message'] }}">
-                            <i class="fa-solid fa-file-import"></i> Import CSV
-                        </span>
-                    @endif
-                </div>
-            </div>
+        <span class="card-title">
+            <i class="fa-solid fa-users" style="color:var(--primary);margin-right:8px;"></i>{{ __('app.guest.list') }}
+            @if(!$guests->isEmpty())
+                <span style="font-size:13px;font-weight:400;color:var(--text-muted);margin-left:6px;">({{ $guests->count() }})</span>
+            @endif
+        </span>
+        <div style="display:flex;align-items:center;gap:6px;">
+            {{-- Mobile: satu tombol untuk semua --}}
+            <button type="button" class="btn btn-secondary btn-sm tb-mobile-toggle" id="tbMobileToggle" onclick="toggleGuestFilterPanel()">
+                <i class="fa-solid fa-sliders" id="tbMobileIcon"></i> {{ __('app.action.filter') }}
+                <span id="tbActiveDot" class="badge badge-blue" style="display:none;font-size:10px;padding:2px 6px;margin-left:2px;">•</span>
+            </button>
+            {{-- Tambah Tamu — selalu terlihat --}}
             @if($ops['guest']['allowed'])
-                <button class="btn btn-primary btn-sm btn-filter" onclick="openModal('addGuestModal')">
-                    <i class="fa-solid fa-user-plus"></i> Tambah Tamu
+                <button class="btn btn-primary btn-sm" onclick="openModal('addGuestModal')">
+                    <i class="fa-solid fa-user-plus"></i> {{ __('app.guest.add') }}
                 </button>
             @else
-                <button class="btn btn-primary btn-sm btn-filter" disabled style="opacity:.5;cursor:not-allowed;" title="{{ $ops['guest']['message'] }}">
-                    <i class="fa-solid fa-user-plus"></i> Tambah Tamu
+                <button class="btn btn-primary btn-sm" disabled style="opacity:.5;cursor:not-allowed;" title="{{ $ops['guest']['message'] }}">
+                    <i class="fa-solid fa-user-plus"></i> {{ __('app.guest.add') }}
                 </button>
             @endif
+        </div>
+    </div>
+
+    {{-- ===== SUB-TOOLBAR: filter + lainnya (desktop) ===== --}}
+    <div class="guest-toolbar guest-toolbar-desktop">
+        {{-- Filter: check-in status --}}
+        <select id="filterStatus" onchange="filterGuests()" class="form-control tb-select" data-select2="off"
+            style="height:32px;border:1px solid var(--border);border-radius:8px;font-size:13px;padding:0 10px;background:var(--white);color:var(--text);">
+            <option value="">{{ __('app.guest.filter_all_checkin') }} ({{ __('app.guest.filter_checkin') }})</option>
+            <option value="checked_in">{{ __('app.checkin.done') }}</option>
+            <option value="not_checked_in">{{ __('app.checkin.not_yet') }}</option>
+        </select>
+
+        {{-- Filter: RSVP status --}}
+        <select id="filterRsvp" onchange="filterGuests()" class="form-control tb-select" data-select2="off"
+            style="height:32px;border:1px solid var(--border);border-radius:8px;font-size:13px;padding:0 10px;background:var(--white);color:var(--text);">
+            <option value="">{{ __('app.guest.filter_all_rsvp') }} (RSVP)</option>
+            <option value="attending">{{ __('app.rsvp.attending') }}</option>
+            <option value="pending">{{ __('app.rsvp.pending') }}</option>
+            <option value="declined">{{ __('app.rsvp.declined') }}</option>
+        </select>
+
+        <button type="button" class="btn btn-secondary btn-sm" onclick="resetFilters()" id="resetFilterBtn" style="display:none;">
+            <i class="fa-solid fa-rotate-left"></i>
+        </button>
+
+        <div class="tb-divider"></div>
+
+        {{-- "Lainnya" dropdown --}}
+        <div class="um-wrap" data-dropdown>
+            <button type="button" class="btn btn-secondary btn-sm" aria-haspopup="menu" aria-expanded="false">
+                <i class="fa-solid fa-ellipsis-vertical"></i> {{ __('app.guest.more') }}
+            </button>
+            <div class="um-menu" role="menu" style="width:220px;right:0;left:auto;">
+                @if($entitlement?->hasFeature('guest_export'))
+                    <a href="{{ route('guests.export', $event) }}" role="menuitem" class="um-item">
+                        <i class="fa-solid fa-file-csv"></i> {{ __('app.action.export') }}
+                    </a>
+                @endif
+                @if($entitlement?->hasFeature('attendance_reports'))
+                    <a href="{{ route('events.reports', $event) }}" role="menuitem" class="um-item">
+                        <i class="fa-solid fa-chart-column"></i> {{ __('app.guest.report') }}
+                    </a>
+                @endif
+                @if($ops['import']['allowed'])
+                    <a href="{{ route('guests.import.form', $event) }}" role="menuitem" class="um-item">
+                        <i class="fa-solid fa-file-import"></i> {{ __('app.action.import') }}
+                    </a>
+                @else
+                    <span class="um-item" role="menuitem" style="opacity:.5;cursor:not-allowed;" title="{{ $ops['import']['message'] }}">
+                        <i class="fa-solid fa-file-import"></i> {{ __('app.action.import') }}
+                    </span>
+                @endif
+            </div>
+        </div>
+    </div>
+
+    {{-- ===== MOBILE FILTER PANEL ===== --}}
+    <div class="guest-filter-panel" id="guestFilterPanel">
+        <div class="gfp-grid">
+            <div>
+                <div class="gfp-label">{{ __('app.guest.filter_checkin') }}</div>
+                <select id="filterStatusMobile" onchange="syncAndFilter('filterStatus', this.value)"
+                    class="form-control" style="height:36px;font-size:13px;">
+                    <option value="">{{ __('app.guest.filter_all_checkin') }}</option>
+                    <option value="checked_in">{{ __('app.checkin.done') }}</option>
+                    <option value="not_checked_in">{{ __('app.checkin.not_yet') }}</option>
+                </select>
+            </div>
+            <div>
+                <div class="gfp-label">RSVP</div>
+                <select id="filterRsvpMobile" onchange="syncAndFilter('filterRsvp', this.value)"
+                    class="form-control" style="height:36px;font-size:13px;">
+                    <option value="">{{ __('app.guest.filter_all_rsvp') }}</option>
+                    <option value="attending">{{ __('app.rsvp.attending') }}</option>
+                    <option value="pending">{{ __('app.rsvp.pending') }}</option>
+                    <option value="declined">{{ __('app.rsvp.declined') }}</option>
+                </select>
+            </div>
+        </div>
+
+        {{-- Menu item gaya "lainnya" di mobile --}}
+        <div style="display:flex;gap:6px;flex-wrap:wrap;padding-bottom:10px;">
+            @if($entitlement?->hasFeature('guest_export'))
+                <a href="{{ route('guests.export', $event) }}" class="btn btn-secondary btn-xs">
+                    <i class="fa-solid fa-file-csv"></i> {{ __('app.action.export') }}
+                </a>
+            @endif
+            @if($entitlement?->hasFeature('attendance_reports'))
+                <a href="{{ route('events.reports', $event) }}" class="btn btn-secondary btn-xs">
+                    <i class="fa-solid fa-chart-column"></i> {{ __('app.guest.report') }}
+                </a>
+            @endif
+            @if($ops['import']['allowed'])
+                <a href="{{ route('guests.import.form', $event) }}" class="btn btn-secondary btn-xs">
+                    <i class="fa-solid fa-file-import"></i> {{ __('app.action.import') }}
+                </a>
+            @endif
+            <button type="button" class="btn btn-secondary btn-xs" onclick="resetFilters()">
+                <i class="fa-solid fa-rotate-left"></i> {{ __('app.action.reset') }}
+            </button>
         </div>
     </div>
 
     @if($guests->isEmpty())
         <div class="empty-state">
             <i class="fa-solid fa-user-plus"></i>
-            <h3>Belum ada tamu</h3>
-            <p>Tambahkan tamu undangan untuk event ini</p>
+            <h3>{{ __('app.guest.empty') }}</h3>
+            <p>{{ __('app.guest.empty_sub') }}</p>
         </div>
     @else
         <div class="table-wrap">
@@ -110,13 +235,13 @@
                 <thead>
                     <tr>
                         <th>#</th>
-                        <th>Nama Tamu</th>
-                        <th>Kategori</th>
-                        <th>RSVP</th>
-                        <th>Quota</th>
-                        <th>QR Code</th>
-                        <th>Status</th>
-                        <th>Aksi</th>
+                        <th>{{ __('app.guest.name') }}</th>
+                        <th>{{ __('app.guest.category') }}</th>
+                        <th>{{ __('app.guest.rsvp') }}</th>
+                        <th>{{ __('app.guest.quota') }}</th>
+                        <th>{{ __('app.guest.qr') }}</th>
+                        <th>{{ __('app.guest.status') }}</th>
+                        <th>{{ __('app.guest.actions') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -134,44 +259,44 @@
                         <td><span class="badge badge-blue">{{ $guest->category }}</span></td>
                         <td>
                             @php
-                                [$rsvpClass, $rsvpIcon, $rsvpLabel] = match ($guest->rsvp_status) {
-                                    'attending' => ['badge-green', 'fa-circle-check', 'Attending'],
-                                    'declined' => ['badge-red', 'fa-circle-xmark', 'Declined'],
-                                    default => ['badge-orange', 'fa-clock', 'Pending'],
+                                [$rsvpClass, $rsvpIcon, $rsvpKey] = match ($guest->rsvp_status) {
+                                    'attending' => ['badge-green', 'fa-circle-check', 'rsvp.attending'],
+                                    'declined' => ['badge-red', 'fa-circle-xmark', 'rsvp.declined'],
+                                    default => ['badge-orange', 'fa-clock', 'rsvp.pending'],
                                 };
                             @endphp
-                            <span class="badge {{ $rsvpClass }}"><i class="fa-solid {{ $rsvpIcon }}"></i> {{ $rsvpLabel }}</span>
+                            <span class="badge {{ $rsvpClass }}"><i class="fa-solid {{ $rsvpIcon }}"></i> {{ __('app.'.$rsvpKey) }}</span>
                         </td>
-                        <td>{{ $guest->quota }} orang</td>
+                        <td>{{ $guest->quota }} {{ __('app.guest.quota_unit') }}</td>
                         <td>
                             @if($canQr)
                                 <button class="btn btn-secondary btn-xs"
                                     onclick="showQr({{ $guest->id }}, '{{ addslashes($guest->name) }}', '{{ route('guests.qr', $guest) }}', '{{ route('guests.downloadQr', $guest) }}', '{{ route('guest.public', $guest->qr_token) }}')">
-                                    <i class="fa-solid fa-qrcode"></i> Lihat QR
+                                    <i class="fa-solid fa-qrcode"></i> {{ __('app.guest.view_qr') }}
                                 </button>
                             @else
-                                <span class="btn btn-secondary btn-xs" style="opacity:.5;cursor:not-allowed;" title="{{ $ops['qr']['message'] ?: 'Fitur pembuatan QR tidak termasuk paket event ini.' }}">
-                                    <i class="fa-solid fa-qrcode"></i> Lihat QR
+                                <span class="btn btn-secondary btn-xs" style="opacity:.5;cursor:not-allowed;" title="{{ $ops['qr']['message'] ?: __('app.guest.qr_disabled') }}">
+                                    <i class="fa-solid fa-qrcode"></i> {{ __('app.guest.view_qr') }}
                                 </span>
                             @endif
                         </td>
                         <td>
                             @if($guest->check_in_status === 'checked_in')
-                                <span class="badge badge-green"><i class="fa-solid fa-circle-check"></i> Check-in</span>
+                                <span class="badge badge-green"><i class="fa-solid fa-circle-check"></i> {{ __('app.checkin.done') }}</span>
                             @else
-                                <span class="badge badge-gray"><i class="fa-solid fa-clock"></i> Belum Hadir</span>
+                                <span class="badge badge-gray"><i class="fa-solid fa-clock"></i> {{ __('app.checkin.not_yet') }}</span>
                             @endif
                         </td>
                         <td>
                             <div style="display:flex;gap:5px;flex-wrap:wrap;">
                                 @if($guest->check_in_status !== 'checked_in')
                                     @if($canManualCheckin)
-                                        <button type="button" class="btn btn-success btn-xs" title="Check-in Manual"
+                                        <button type="button" class="btn btn-success btn-xs" title="{{ __('app.guest.checkin_manual') }}"
                                             onclick="openManualCheckIn({{ $guest->id }}, '{{ addslashes($guest->name) }}')">
                                             <i class="fa-solid fa-check"></i>
                                         </button>
                                     @else
-                                        <span class="btn btn-success btn-xs" style="opacity:.5;cursor:not-allowed;" title="{{ $ops['manual_checkin']['message'] ?: 'Fitur check-in manual tidak termasuk paket event ini.' }}">
+                                        <span class="btn btn-success btn-xs" style="opacity:.5;cursor:not-allowed;" title="{{ $ops['manual_checkin']['message'] ?: __('app.guest.manual_disabled') }}">
                                             <i class="fa-solid fa-check"></i>
                                         </span>
                                     @endif
@@ -182,7 +307,7 @@
                                         <i class="fa-solid fa-pen"></i>
                                     </button>
                                     <form action="{{ route('guests.destroy', $guest) }}" method="POST" style="display:inline"
-                                        data-confirm="Hapus tamu {{ $guest->name }}?" data-confirm-title="Hapus Tamu" data-confirm-cta="Hapus">
+                                        data-confirm="{{ __('app.guest.delete_confirm', ['name' => $guest->name]) }}" data-confirm-title="{{ __('app.guest.delete_title') }}" data-confirm-cta="{{ __('app.guest.delete_cta') }}">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-danger btn-xs" title="Hapus">
@@ -204,7 +329,7 @@
 <div class="modal-backdrop hidden" id="addGuestModal">
     <div class="modal">
         <div class="modal-header">
-            <span class="modal-title"><i class="fa-solid fa-user-plus" style="color:var(--primary);margin-right:8px;"></i>Tambah Tamu</span>
+            <span class="modal-title"><i class="fa-solid fa-user-plus" style="color:var(--primary);margin-right:8px;"></i>{{ __('app.guest.add_title') }}</span>
             <button class="modal-close" onclick="closeModal('addGuestModal')"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <form action="{{ route('guests.store', $event) }}" method="POST">
@@ -212,22 +337,22 @@
             <input type="hidden" name="_form" value="guest">
             <div class="form-grid">
                 <div class="form-group">
-                    <label class="form-label">Nama Tamu <span style="color:red">*</span></label>
-                    <input type="text" name="name" class="form-control" placeholder="Nama lengkap" required>
+                    <label class="form-label">{{ __('app.guest.name') }} <span style="color:red">*</span></label>
+                    <input type="text" name="name" class="form-control" placeholder="{{ __('app.guest.name_placeholder') }}" required>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label class="form-label">No. HP</label>
-                        <input type="text" name="phone" class="form-control" placeholder="08xxxxxxxxxx">
+                        <label class="form-label">{{ __('app.guest.phone') }}</label>
+                        <input type="text" name="phone" class="form-control" placeholder="{{ __('app.guest.phone_placeholder') }}">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Email</label>
-                        <input type="email" name="email" class="form-control" placeholder="email@contoh.com">
+                        <label class="form-label">{{ __('app.guest.email') }}</label>
+                        <input type="email" name="email" class="form-control" placeholder="{{ __('app.guest.email_placeholder') }}">
                     </div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label class="form-label">Kategori</label>
+                        <label class="form-label">{{ __('app.guest.category') }}</label>
                         <select name="category" class="form-control">
                             @foreach(['Regular','VIP','VVIP','Keluarga','Family','Friends','Rekan Kerja','Corporate','Lainnya'] as $cat)
                             <option value="{{ $cat }}">{{ $cat }}</option>
@@ -235,29 +360,35 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Quota (orang)</label>
-                        <input type="number" name="quota" class="form-control" value="1" min="1" max="99">
+                        <label class="form-label">{{ __('app.guest.quota_label') }}</label>
+                        @if($allowPlusOne)
+                            <input type="number" name="quota" class="form-control" value="1" min="1" max="99">
+                            <span class="form-hint">{{ __('app.guest.quota_plus_one') }}</span>
+                        @else
+                            <input type="number" name="quota" class="form-control" value="1" min="1" max="1" readonly style="background:var(--page-bg);cursor:not-allowed;">
+                            <span class="form-hint"><i class="fa-solid fa-lock" style="font-size:10px;margin-right:3px;"></i>{{ __('app.guest.quota_locked') }}</span>
+                        @endif
                     </div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label class="form-label">Status RSVP</label>
+                        <label class="form-label">{{ __('app.guest.rsvp_label') }}</label>
                         <select name="rsvp_status" class="form-control">
-                            <option value="pending">Pending (menunggu konfirmasi tamu)</option>
-                            <option value="attending">Attending (hadir)</option>
-                            <option value="declined">Declined (tidak hadir)</option>
+                            <option value="pending">{{ __('app.guest.rsvp_pending_desc') }}</option>
+                            <option value="attending">{{ __('app.guest.rsvp_attending_desc') }}</option>
+                            <option value="declined">{{ __('app.guest.rsvp_declined_desc') }}</option>
                         </select>
-                        <span class="form-hint">Isi manual bila tamu konfirmasi lewat jalur lain; lewat link undangan terisi otomatis.</span>
+                        <span class="form-hint">{{ __('app.guest.rsvp_hint') }}</span>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Catatan</label>
-                        <input type="text" name="notes" class="form-control" placeholder="Catatan tambahan...">
+                        <label class="form-label">{{ __('app.guest.notes') }}</label>
+                        <input type="text" name="notes" class="form-control" placeholder="{{ __('app.guest.notes_placeholder') }}">
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" onclick="closeModal('addGuestModal')">Batal</button>
-                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Tambah Tamu</button>
+                <button type="button" class="btn btn-secondary" onclick="closeModal('addGuestModal')">{{ __('app.action.cancel') }}</button>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> {{ __('app.guest.add') }}</button>
             </div>
         </form>
     </div>
@@ -267,7 +398,7 @@
 <div class="modal-backdrop hidden" id="manualCheckInModal">
     <div class="modal">
         <div class="modal-header">
-            <span class="modal-title"><i class="fa-solid fa-hand" style="color:var(--primary);margin-right:8px;"></i>Check-in Manual</span>
+            <span class="modal-title"><i class="fa-solid fa-hand" style="color:var(--primary);margin-right:8px;"></i>{{ __('app.guest.checkin_manual') }}</span>
             <button class="modal-close" onclick="closeModal('manualCheckInModal')"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <form id="manualCheckInForm" method="POST" action="">
@@ -277,22 +408,22 @@
             <input type="hidden" name="guest_name" id="manualGuestName">
             <div class="form-grid">
                 <p style="font-size:14px;margin:0;">
-                    Anda akan melakukan check-in <strong>tanpa scan QR</strong> untuk
-                    <strong id="manualGuestLabel" style="color:var(--primary);">tamu ini</strong>.
+                    {{ __('app.guest.manual_desc') }}
+                    <strong id="manualGuestLabel" style="color:var(--primary);">{{ __('app.guest.manual_guest_label') }}</strong>.
                 </p>
                 <div class="form-group">
-                    <label class="form-label">Alasan Check-in Manual <span style="color:red">*</span></label>
+                    <label class="form-label">{{ __('app.guest.manual_reason') }} <span style="color:red">*</span></label>
                     <textarea name="reason" id="manualReason" class="form-control" rows="3" minlength="5" maxlength="500" required
-                        placeholder="Contoh: HP tamu mati / QR tidak terbaca, identitas sudah diverifikasi manual di pintu masuk.">{{ old('reason') }}</textarea>
+                        placeholder="{{ __('app.guest.manual_reason_placeholder') }}">{{ old('reason') }}</textarea>
                     @error('reason')
                         <div style="font-size:12px;color:var(--danger);margin-top:6px;">{{ $message }}</div>
                     @enderror
-                    <span class="form-hint">Minimal 5 karakter. Alasan tercatat permanen pada log check-in tamu ini.</span>
+                    <span class="form-hint">{{ __('app.guest.manual_reason_hint') }}</span>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" onclick="closeModal('manualCheckInModal')">Batal</button>
-                <button type="submit" class="btn btn-success"><i class="fa-solid fa-circle-check"></i> Konfirmasi Check-in</button>
+                <button type="button" class="btn btn-secondary" onclick="closeModal('manualCheckInModal')">{{ __('app.action.cancel') }}</button>
+                <button type="submit" class="btn btn-success"><i class="fa-solid fa-circle-check"></i> {{ __('app.guest.manual_confirm') }}</button>
             </div>
         </form>
     </div>
@@ -302,7 +433,7 @@
 <div class="modal-backdrop hidden" id="editGuestModal">
     <div class="modal">
         <div class="modal-header">
-            <span class="modal-title"><i class="fa-solid fa-pen" style="color:var(--primary);margin-right:8px;"></i>Edit Tamu</span>
+            <span class="modal-title"><i class="fa-solid fa-pen" style="color:var(--primary);margin-right:8px;"></i>{{ __('app.guest.edit') }}</span>
             <button class="modal-close" onclick="closeModal('editGuestModal')"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <form id="editGuestForm" method="POST">
@@ -310,22 +441,22 @@
             @method('PUT')
             <div class="form-grid">
                 <div class="form-group">
-                    <label class="form-label">Nama Tamu <span style="color:red">*</span></label>
+                    <label class="form-label">{{ __('app.guest.name') }} <span style="color:red">*</span></label>
                     <input type="text" name="name" id="editName" class="form-control" required>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label class="form-label">No. HP</label>
+                        <label class="form-label">{{ __('app.guest.phone') }}</label>
                         <input type="text" name="phone" id="editPhone" class="form-control">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Email</label>
+                        <label class="form-label">{{ __('app.guest.email') }}</label>
                         <input type="email" name="email" id="editEmail" class="form-control">
                     </div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label class="form-label">Kategori</label>
+                        <label class="form-label">{{ __('app.guest.category') }}</label>
                         <select name="category" id="editCategory" class="form-control">
                             @foreach(['Regular','VIP','VVIP','Keluarga','Family','Friends','Rekan Kerja','Corporate','Lainnya'] as $cat)
                             <option value="{{ $cat }}">{{ $cat }}</option>
@@ -333,27 +464,33 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Quota (orang)</label>
-                        <input type="number" name="quota" id="editQuota" class="form-control" min="1" max="99">
+                        <label class="form-label">{{ __('app.guest.quota_label') }}</label>
+                        @if($allowPlusOne)
+                            <input type="number" name="quota" id="editQuota" class="form-control" min="1" max="99">
+                            <span class="form-hint">{{ __('app.guest.quota_plus_one') }}</span>
+                        @else
+                            <input type="number" name="quota" id="editQuota" class="form-control" min="1" max="1" readonly style="background:var(--page-bg);cursor:not-allowed;">
+                            <span class="form-hint"><i class="fa-solid fa-lock" style="font-size:10px;margin-right:3px;"></i>{{ __('app.guest.quota_locked') }}</span>
+                        @endif
                     </div>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Status RSVP</label>
+                    <label class="form-label">{{ __('app.guest.rsvp_label') }}</label>
                     <select name="rsvp_status" id="editRsvpStatus" class="form-control">
-                        <option value="pending">Pending — belum konfirmasi</option>
-                        <option value="attending">Attending — akan hadir</option>
-                        <option value="declined">Declined — tidak hadir</option>
+                        <option value="pending">{{ __('app.guest.rsvp_pending_opt') }}</option>
+                        <option value="attending">{{ __('app.guest.rsvp_attending_opt') }}</option>
+                        <option value="declined">{{ __('app.guest.rsvp_declined_opt') }}</option>
                     </select>
-                    <span class="form-hint">Status ini tampil di tabel tamu dan scanner.</span>
+                    <span class="form-hint">{{ __('app.guest.rsvp_status_hint') }}</span>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Catatan</label>
+                    <label class="form-label">{{ __('app.guest.notes') }}</label>
                     <textarea name="notes" id="editNotes" class="form-control" rows="2"></textarea>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" onclick="closeModal('editGuestModal')">Batal</button>
-                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Simpan</button>
+                <button type="button" class="btn btn-secondary" onclick="closeModal('editGuestModal')">{{ __('app.action.cancel') }}</button>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> {{ __('app.action.save') }}</button>
             </div>
         </form>
     </div>
@@ -363,11 +500,11 @@
 <div class="modal-backdrop hidden" id="qrModal">
     <div class="modal" style="text-align:center;max-width:400px;">
         <div class="modal-header">
-            <span class="modal-title"><i class="fa-solid fa-qrcode" style="color:var(--primary);margin-right:8px;"></i>QR Code Tamu</span>
+            <span class="modal-title"><i class="fa-solid fa-qrcode" style="color:var(--primary);margin-right:8px;"></i>{{ __('app.guest.qr_title') }}</span>
             <button class="modal-close" onclick="closeModal('qrModal')"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <p id="qrGuestName" style="font-size:16px;font-weight:700;margin-bottom:4px;color:var(--text);"></p>
-        <p style="font-size:12px;color:var(--text-muted);margin-bottom:20px;">Scan QR ini untuk check-in</p>
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:20px;">{{ __('app.guest.qr_subtitle') }}</p>
         <div style="display:flex;justify-content:center;margin-bottom:16px;">
             <div class="qr-box">
                 <img id="qrImage" src="" alt="QR Code" style="width:220px;height:220px;display:block;">
@@ -376,10 +513,10 @@
         <p id="qrLink" style="font-size:11px;color:var(--text-light);word-break:break-all;margin-bottom:16px;"></p>
         <div class="modal-footer" style="justify-content:center;">
             <a id="qrDownload" href="#" download class="btn btn-secondary btn-sm">
-                <i class="fa-solid fa-download"></i> Download
+                <i class="fa-solid fa-download"></i> {{ __('app.guest.qr_download') }}
             </a>
             <a id="qrPrintLink" href="#" target="_blank" class="btn btn-primary btn-sm">
-                <i class="fa-solid fa-print"></i> Print Tiket
+                <i class="fa-solid fa-print"></i> {{ __('app.guest.qr_print') }}
             </a>
         </div>
     </div>
@@ -408,7 +545,9 @@ function openEditModal(id, name, phone, email, category, quota, rsvpStatus, note
     document.getElementById('editName').value = name;
     document.getElementById('editPhone').value = phone;
     document.getElementById('editEmail').value = email;
-    document.getElementById('editQuota').value = quota;
+    // Jika quota dikunci (allow_plus_one = false), paksa ke 1
+    const quotaInput = document.getElementById('editQuota');
+    quotaInput.value = quotaInput.hasAttribute('readonly') ? 1 : quota;
     document.getElementById('editNotes').value = notes;
 
     const categorySelect = document.getElementById('editCategory');
@@ -449,6 +588,43 @@ function filterGuests() {
         const matchRsvp = !rsvp || rowRsvp === rsvp;
         row.style.display = matchStatus && matchRsvp ? '' : 'none';
     });
+    // Update active badge indicator + reset button visibility
+    const hasFilter = status || rsvp;
+    const badge = document.getElementById('tbActiveDot');
+    if (badge) badge.style.display = hasFilter ? '' : 'none';
+    const resetBtn = document.getElementById('resetFilterBtn');
+    if (resetBtn) resetBtn.style.display = hasFilter ? '' : 'none';
+}
+
+function toggleGuestFilterPanel() {
+    const panel = document.getElementById('guestFilterPanel');
+    const btn   = document.getElementById('tbMobileToggle');
+    const open  = panel.classList.toggle('open');
+    const icon  = btn.querySelector('#tbMobileIcon');
+    if (icon) icon.className = open ? 'fa-solid fa-xmark' : 'fa-solid fa-sliders';
+}
+
+function syncAndFilter(targetId, value) {
+    const target = document.getElementById(targetId);
+    if (target) {
+        target.value = value;
+        if (window.jQuery && jQuery(target).hasClass('select2-hidden-accessible')) {
+            jQuery(target).val(value).trigger('change');
+        }
+    }
+    filterGuests();
+}
+
+function resetFilters() {
+    ['filterStatus','filterRsvp','filterStatusMobile','filterRsvpMobile'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.value = '';
+        if (window.jQuery && jQuery(el).hasClass('select2-hidden-accessible')) {
+            jQuery(el).val('').trigger('change');
+        }
+    });
+    filterGuests();
 }
 
 // Show add modal if validation error

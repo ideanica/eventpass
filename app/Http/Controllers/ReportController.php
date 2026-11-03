@@ -53,8 +53,10 @@ class ReportController extends Controller
             ->limit(20)
             ->get(['check_ins.id', 'guests.name as guest_name', 'check_ins.attendees', 'check_ins.checked_in_at']);
 
-        $invitedAttendees = max($usage['attendees'], 1);
-        $attendanceRate = min(100, round(($usage['checkin_attendees'] / $invitedAttendees) * 100, 1));
+        $invitedAttendees = (int) $usage['attendees'];
+        $attendanceRate = $invitedAttendees > 0
+            ? min(100, round(($usage['checkin_attendees'] / $invitedAttendees) * 100, 1))
+            : null; // null = belum ada tamu, tampilkan "N/A" di view
 
         return view('events.reports', compact(
             'event', 'entitlement', 'usage', 'rsvpBreakdown', 'checkInBreakdown',

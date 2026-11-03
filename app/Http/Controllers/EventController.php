@@ -125,8 +125,11 @@ class EventController extends Controller
         }
 
         if (! Auth::user()->isAdmin() && ($data['status'] ?? null) !== $event->status) {
-            $data['status'] = $event->status; // transisi status = hak admin (provisioning)
+            $data['status'] = $event->status; // transisi status = hak admin (provisioning) / otomatis oleh scheduler
         }
+
+        // Pastikan status selalu ada (fallback ke status saat ini jika tidak dikirim)
+        $data['status'] = $data['status'] ?? $event->status;
 
         $newStarts = Carbon::parse($data['starts_at']);
         $newEnds = isset($data['ends_at']) && $data['ends_at'] !== null ? Carbon::parse($data['ends_at']) : null;
@@ -137,7 +140,12 @@ class EventController extends Controller
 
         $oldStatus = (string) $event->status;
         $event->update($data);
-        $this->entitlements->onStatusTransition($event, $oldStatus, (string) $data['status']);
+
+        // Panggil onStatusTransition hanya jika status benar-benar berubah,
+        // agar side-effect (deactivate staff, activate entitlement) tidak terpicu sia-sia.
+        if ((string) $data['status'] !== $oldStatus) {
+            $this->entitlements->onStatusTransition($event, $oldStatus, (string) $data['status']);
+        }
 
         $recalc = $scheduleChanged ? $this->entitlements->onScheduleChanged($event) : ['changed' => false];
 

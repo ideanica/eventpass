@@ -30,7 +30,7 @@ class EventPassController extends Controller
 
         return Organizer::firstOrCreate(
             ['user_id' => $user->id],
-            ['name' => $user->name.' Events', 'email' => $user->email, 'plan' => 'business']
+            ['name' => $user->name.' Events', 'email' => $user->email, 'plan' => 'free']
         );
     }
 

@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script>try{if(JSON.parse(localStorage.getItem('darkMode'))===true)document.documentElement.classList.add('dark')}catch(e){}</script>
-    <title>@yield('title', 'EventPass') — Manajemen Undangan</title>
+    <title>@yield('title', 'EventPass') — {{ __('app.layout.title_suffix') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet">
@@ -513,32 +513,32 @@
             @if(Auth::user()->role === 'staff')
                 <div class="nav-section-title">Menu</div>
                 <a href="{{ route('staff.events.index') }}" class="nav-item {{ request()->routeIs('staff.*') ? 'active' : '' }}">
-                    <i class="fa-solid fa-qrcode"></i> Scanner Saya
+                    <i class="fa-solid fa-qrcode"></i> {{ __('app.nav.scanner') }}
                 </a>
             @else
                 <div class="nav-section-title">Menu</div>
                 <a href="{{ route('dashboard') }}" class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                    <i class="fa-solid fa-chart-pie"></i> Dashboard
+                    <i class="fa-solid fa-chart-pie"></i> {{ __('app.nav.dashboard') }}
                 </a>
                 <a href="{{ route('events.index') }}" class="nav-item {{ request()->routeIs('events.*') ? 'active' : '' }}">
-                    <i class="fa-solid fa-calendar-days"></i> Events
+                    <i class="fa-solid fa-calendar-days"></i> {{ __('app.nav.events') }}
                 </a>
                 <a href="{{ route('plans.usage') }}" class="nav-item {{ request()->routeIs('plans.usage') ? 'active' : '' }}">
-                    <i class="fa-solid fa-boxes-stacked"></i> Paket &amp; Pemakaian
+                    <i class="fa-solid fa-boxes-stacked"></i> {{ __('app.nav.plans') }}
                 </a>
                 @if(Auth::user()->isAdmin())
-                    <div class="nav-section-title">Admin</div>
+                    <div class="nav-section-title">{{ __('app.nav.admin') }}</div>
                     <a href="{{ route('admin.events.index') }}" class="nav-item {{ request()->routeIs('admin.events.*') ? 'active' : '' }}">
-                        <i class="fa-solid fa-calendar-plus"></i> Kelola Event
+                        <i class="fa-solid fa-calendar-plus"></i> {{ __('app.nav.manage_events') }}
                     </a>
                     <a href="{{ route('admin.plans.index') }}" class="nav-item {{ request()->routeIs('admin.plans.*') ? 'active' : '' }}">
-                        <i class="fa-solid fa-layer-group"></i> Kelola Plan
+                        <i class="fa-solid fa-layer-group"></i> {{ __('app.nav.manage_plans') }}
                     </a>
                     <a href="{{ route('admin.entitlements.index') }}" class="nav-item {{ request()->routeIs('admin.entitlements.*') ? 'active' : '' }}">
-                        <i class="fa-solid fa-clipboard-list"></i> Alokasi Paket
+                        <i class="fa-solid fa-clipboard-list"></i> {{ __('app.nav.allocations') }}
                     </a>
                     <a href="{{ route('admin.users.index') }}" class="nav-item {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
-                        <i class="fa-solid fa-users-gear"></i> Kelola User
+                        <i class="fa-solid fa-users-gear"></i> {{ __('app.nav.manage_users') }}
                     </a>
                 @endif
             @endif
@@ -558,26 +558,26 @@
             @endphp
             <div class="plan-card">
                 @if($planUser->isAdmin())
-                    <span class="plan-badge">Admin</span>
-                    <h3 class="plan-title">Akun Administrator</h3>
-                    <p class="plan-desc">Tanpa paket &amp; kuota — admin yang mengelola plan.</p>
+                    <span class="plan-badge">{{ __('app.plan.admin_badge') }}</span>
+                    <h3 class="plan-title">{{ __('app.plan.admin_title') }}</h3>
+                    <p class="plan-desc">{{ __('app.plan.admin_desc') }}</p>
                 @else
-                    <span class="plan-badge">Paket per Event</span>
-                    <h3 class="plan-title">{{ $planAgg ? $planAgg['events'] : 0 }} event terdaftar</h3>
+                    <span class="plan-badge">{{ __('app.plan.per_event') }}</span>
+                    <h3 class="plan-title">{{ __('app.plan.events_count', ['n' => $planAgg ? $planAgg['events'] : 0]) }}</h3>
                     <p class="plan-desc">
                         @if($planAgg && $planAgg['events'] > 0)
-                            {{ number_format($planAgg['used']) }} undangan terpakai
+                            {{ __('app.plan.invitations_used', ['used' => number_format($planAgg['used'])]) }}
                             @if($planAgg['limit'] !== null)
-                                dari {{ number_format($planAgg['limit']) }} kuota lintas event
+                                {{ __('app.plan.quota_limit', ['limit' => number_format($planAgg['limit'])]) }}
                             @else
-                                — salah satu event tanpa batas kuota
+                                {{ __('app.plan.quota_unlimited') }}
                             @endif
                         @else
-                            Belum ada event. Pembuatan event dilakukan oleh admin.
+                            {{ __('app.plan.no_events') }}
                         @endif
                     </p>
                     <p class="plan-desc" style="margin-top:6px;font-size:11.5px;">
-                        Plan default akun: {{ $userPlan?->name ?? 'Gratis' }} (dipakai saat admin membuat event baru)
+                        {{ __('app.plan.default', ['name' => $userPlan?->name ?? __('app.plan.free')]) }}
                     </p>
                 @endif
             </div>
@@ -590,18 +590,18 @@
         <!-- Topbar -->
         <header class="topbar">
             <div class="topbar-left">
-                <button class="btn-icon hamburger" onclick="toggleSidebar()" aria-label="Buka menu"><i class="fa-solid fa-bars"></i></button>
+                <button class="btn-icon hamburger" onclick="toggleSidebar()" aria-label="{{ __('app.layout.open_menu') }}"><i class="fa-solid fa-bars"></i></button>
             </div>
             @if(Auth::user()->role !== 'staff')
             <form class="topbar-search" action="{{ route('search') }}" method="GET" role="search">
                 <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" id="topbarSearch" name="q" value="{{ request('q') }}" placeholder="Cari event atau tamu..." autocomplete="off" aria-label="Cari">
+                <input type="text" id="topbarSearch" name="q" value="{{ request('q') }}" placeholder="{{ __('app.layout.search_placeholder') }}" autocomplete="off" aria-label="{{ __('app.layout.search_placeholder') }}">
                 <kbd class="ts-kbd">Ctrl K</kbd>
             </form>
             @endif
             <div class="topbar-actions">
                 @include('partials.notifications')
-                <button type="button" class="btn-icon" id="themeToggle" aria-label="Ganti tema">
+                <button type="button" class="btn-icon" id="themeToggle" aria-label="{{ __('app.layout.change_theme') }}">
                     <i class="fa-regular fa-moon" data-icon-light></i>
                     <i class="fa-regular fa-sun" data-icon-dark style="display:none;"></i>
                 </button>
@@ -616,10 +616,14 @@
                             <span class="um-email">{{ Auth::user()->email }}</span>
                         </div>
                         <div class="um-divider"></div>
+                        <a href="{{ route('profile.show') }}" role="menuitem" class="um-item {{ request()->routeIs('profile.*') ? 'active' : '' }}">
+                            <i class="fa-solid fa-gear"></i> {{ __('app.profile.nav') }}
+                        </a>
+                        <div class="um-divider"></div>
                         <form action="{{ route('logout') }}" method="POST" class="um-form">
                             @csrf
                             <button type="submit" role="menuitem" class="um-item um-signout">
-                                <i class="fa-solid fa-right-from-bracket"></i> Keluar
+                                <i class="fa-solid fa-right-from-bracket"></i> {{ __('app.action.logout') }}
                             </button>
                         </form>
                     </div>
@@ -637,7 +641,7 @@
                         {!! $crumbHtml !!}
                     @else
                         <nav class="page-crumb" aria-label="Breadcrumb">
-                            <a href="{{ route('dashboard') }}">Home</a>
+                            <a href="{{ route('dashboard') }}">{{ __('app.nav.home') }}</a>
                             <i class="fa-solid fa-angle-right"></i>
                             <span class="current">@yield('page-title')</span>
                         </nav>
@@ -667,13 +671,13 @@
 <div class="modal-backdrop hidden" id="confirmBackdrop"></div>
 <div class="modal hidden" id="confirmModal" style="max-width:440px;">
     <div class="modal-header">
-        <h3 class="modal-title" id="confirmModalTitle">Konfirmasi</h3>
+        <h3 class="modal-title" id="confirmModalTitle">{{ __('app.layout.confirm_title') }}</h3>
         <button type="button" class="modal-close" id="confirmModalX" aria-label="Tutup">&times;</button>
     </div>
     <div style="padding:14px 20px;font-size:13.5px;color:var(--text);line-height:1.55;" id="confirmModalText"></div>
     <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" id="confirmModalCancel">Batal</button>
-        <button type="button" class="btn btn-danger" id="confirmModalYes">Ya, lanjutkan</button>
+        <button type="button" class="btn btn-secondary" id="confirmModalCancel">{{ __('app.action.cancel') }}</button>
+        <button type="button" class="btn btn-danger" id="confirmModalYes">{{ __('app.layout.confirm_yes') }}</button>
     </div>
 </div>
 
@@ -805,9 +809,9 @@ document.querySelectorAll('.um-wrap[data-dropdown]').forEach((wrap) => {
 
     function openDialog(form) {
         pendingForm = form;
-        titleEl.textContent = form.getAttribute('data-confirm-title') || 'Konfirmasi';
-        textEl.textContent = form.getAttribute('data-confirm') || 'Lanjutkan aksi ini?';
-        yesBtn.textContent = form.getAttribute('data-confirm-cta') || 'Ya, lanjutkan';
+        titleEl.textContent = form.getAttribute('data-confirm-title') || @json(__('app.layout.confirm_title'));
+        textEl.textContent = form.getAttribute('data-confirm') || @json(__('app.layout.confirm_default'));
+        yesBtn.textContent = form.getAttribute('data-confirm-cta') || @json(__('app.layout.confirm_yes'));
         backdrop.classList.remove('hidden');
         modal.classList.remove('hidden');
         document.body.style.overflow = 'hidden';

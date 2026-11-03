@@ -120,6 +120,12 @@ class EntitlementService
             return $this->deny('Masa tenggang hanya mengizinkan check-in terakhir; tambah/edit tamu, import, staf, dan QR ditutup.', 'entitlement_grace');
         }
 
+        // Operasi konfigurasi event diblokir saat grace — organizer tidak bisa mengubah
+        // jadwal/setting event sambil paket sudah melewati batas akses normal.
+        if (in_array($operation, self::CONFIG_OPS, true) && $status === EntitlementStatus::GRACE) {
+            return $this->deny('Masa tenggang hanya mengizinkan check-in terakhir; perubahan konfigurasi event ditutup.', 'entitlement_grace');
+        }
+
         if (in_array($operation, self::LIVE_OPS, true)) {
             if ($status === EntitlementStatus::PENDING) {
                 return $this->deny('Operasional event belum dimulai — entitlement menunggu aktivasi (event masih draft).', 'entitlement_pending');
@@ -127,8 +133,13 @@ class EntitlementService
             if ($operation === 'rsvp_public' && $status !== EntitlementStatus::ACTIVE) {
                 return $this->deny('RSVP publik hanya terbuka saat akses event aktif.', 'entitlement_'.$status);
             }
-            if ($operation === 'scanner' && ! in_array($event->status, ['upcoming', 'ongoing'], true)) {
-                return $this->deny('Check-in operasional hanya untuk event berstatus akan datang / sedang berlangsung.', 'event_not_operational');
+            if ($operation === 'scanner') {
+                // Status event bisa sedikit delay dari scheduler — pertimbangkan juga
+                // status yang seharusnya berdasarkan waktu (computeAutoStatus).
+                $effectiveEventStatus = $event->computeAutoStatus() ?? $event->status;
+                if (! in_array($effectiveEventStatus, ['upcoming', 'ongoing'], true)) {
+                    return $this->deny('Check-in operasional hanya untuk event berstatus akan datang / sedang berlangsung.', 'event_not_operational');
+                }
             }
         }
 
@@ -416,8 +427,17 @@ class EntitlementService
         if ($entitlement->activated_at === null) {
             $entitlement->activated_at = now();
         }
-        $entitlement->status = EntitlementStatus::ACTIVE;
-        $entitlement->save();
+
+        // Jika entitlement sudah expired saat direaktivasi dari suspensi,
+        // perpanjang expires_at ke sekarang + 1 hari agar tidak langsung kembali expired.
+        if ($entitlement->expires_at !== null && $entitlement->expires_at->isPast()) {
+            $entitlement->expires_at = now()->addDay();
+            $entitlement->grace_ends_at = $entitlement->expires_at->copy()->addHours(
+                (int) ($entitlement->grace_period_hours ?? 0)
+            );
+        }
+
+        // Hitung effective status sekali setelah semua field di-set, simpan satu kali saja.
         $entitlement->status = $entitlement->effectiveStatus();
         $entitlement->save();
 
@@ -532,9 +552,10 @@ class EntitlementService
 
     public function validateStaffCreation(Event $event): void
     {
+        // Hanya periksa fitur dan status entitlement — kuota staf aktual dicek
+        // di dalam DB::transaction dengan lockEvent() di controller agar race-condition safe.
         $this->checkFeatureAccess($event, 'staff_management');
         $this->assertOperational($event);
-        $this->usage->validateStaffCreate($event);
     }
 
     public function validateQrGeneration(Event $event): void
@@ -593,8 +614,11 @@ class EntitlementService
     private function featureFor(string $operation): ?string
     {
         return [
-            'guest' => 'qr_generation',
-            'guest_manage' => 'qr_generation',
+            // 'guest' dan 'guest_manage' tidak di-gate oleh feature tertentu —
+            // operasional guest management adalah hak dasar paket yang aktif.
+            // QR generation adalah fitur berbayar terpisah, bukan prasyarat tambah tamu.
+            'guest' => null,
+            'guest_manage' => null,
             'import' => 'guest_import',
             'export' => 'guest_export',
             'staff' => 'staff_management',

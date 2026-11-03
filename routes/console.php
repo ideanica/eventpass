@@ -12,3 +12,7 @@ Artisan::command('inspire', function () {
 // EntitlementService tetap menutupi bila scheduler tidak berjalan.
 Schedule::command('expiration:reconcile')->everyTenMinutes()->withoutOverlapping();
 Schedule::command('staff:deactivate-ended')->everyTenMinutes()->withoutOverlapping();
+
+// Transisi otomatis status event (upcoming/ongoing/completed) berdasarkan jadwal.
+// Jalankan setiap menit agar transisi tidak tertunda lebih dari 1 menit dari jadwal aktual.
+Schedule::command('events:sync-status')->everyMinute()->withoutOverlapping();

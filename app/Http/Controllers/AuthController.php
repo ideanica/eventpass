@@ -64,6 +64,11 @@ class AuthController extends Controller
         return redirect()->route('dashboard');
     }
 
+    public function user(Request $request)
+    {
+        return response()->json($request->user());
+    }
+
     public function logout(Request $request)
     {
         Auth::logout();

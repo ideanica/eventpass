@@ -25,22 +25,61 @@
 <div class="card">
     <div class="card-header">
         <span class="card-title"><i class="fa-solid fa-calendar-days" style="color:var(--primary);margin-right:8px;"></i>Semua Event ({{ $events->total() }})</span>
-        <form method="GET" action="{{ route('admin.events.index') }}" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <select name="organizer_id" onchange="this.form.submit()" data-select2-class="filter-sm" data-select2-width="200px">
-                <option value="">Semua organizer</option>
-                @foreach($organizers as $o)
-                <option value="{{ $o->id }}" {{ request('organizer_id') == $o->id ? 'selected' : '' }}>{{ $o->memberName() }}</option>
-                @endforeach
-            </select>
-            <select name="status" onchange="this.form.submit()" data-select2-class="filter-sm" data-select2-width="160px">
-                <option value="">Semua status</option>
-                @foreach(['draft','upcoming','ongoing','completed','archived'] as $s)
-                <option value="{{ $s }}" {{ request('status') === $s ? 'selected' : '' }}>{{ ucfirst($s) }}</option>
-                @endforeach
-            </select>
-            @if(request()->hasAny(['organizer_id', 'status']))
-                <a href="{{ route('admin.events.index') }}" class="btn btn-secondary btn-sm"><i class="fa-solid fa-rotate-left"></i> Reset</a>
-            @endif
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            {{-- Desktop: filter inline --}}
+            <form id="filterFormDesktop" method="GET" action="{{ route('admin.events.index') }}" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <div id="filterDesktopFields" style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <select name="organizer_id" onchange="this.form.submit()" data-select2-class="filter-sm" data-select2-width="200px">
+                        <option value="">Semua organizer</option>
+                        @foreach($organizers as $o)
+                        <option value="{{ $o->id }}" {{ request('organizer_id') == $o->id ? 'selected' : '' }}>{{ $o->memberName() }}</option>
+                        @endforeach
+                    </select>
+                    <select name="status" onchange="this.form.submit()" data-select2-class="filter-sm" data-select2-width="160px">
+                        <option value="">Semua status</option>
+                        @foreach(['draft','upcoming','ongoing','completed','archived'] as $s)
+                        <option value="{{ $s }}" {{ request('status') === $s ? 'selected' : '' }}>{{ ucfirst($s) }}</option>
+                        @endforeach
+                    </select>
+                    @if(request()->hasAny(['organizer_id', 'status']))
+                        <a href="{{ route('admin.events.index') }}" class="btn btn-secondary btn-sm"><i class="fa-solid fa-rotate-left"></i> Reset</a>
+                    @endif
+                </div>
+            </form>
+            {{-- Mobile: single filter button --}}
+            <button type="button" class="btn btn-secondary btn-sm" id="evtFilterToggle" onclick="toggleEvtFilter()" style="display:none;">
+                <i class="fa-solid fa-sliders"></i> Filter
+                @if(request()->hasAny(['organizer_id','status']))<span class="badge badge-blue" style="font-size:10px;padding:2px 6px;margin-left:2px;">aktif</span>@endif
+            </button>
+        </div>
+    </div>
+    {{-- Mobile filter panel --}}
+    <div id="evtFilterPanel" style="display:none;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--page-bg);">
+        <form method="GET" action="{{ route('admin.events.index') }}">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+                <div>
+                    <div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;margin-bottom:5px;">Organizer</div>
+                    <select name="organizer_id" class="form-control" style="height:36px;font-size:13px;">
+                        <option value="">Semua</option>
+                        @foreach($organizers as $o)
+                        <option value="{{ $o->id }}" {{ request('organizer_id') == $o->id ? 'selected' : '' }}>{{ $o->memberName() }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;margin-bottom:5px;">Status</div>
+                    <select name="status" class="form-control" style="height:36px;font-size:13px;">
+                        <option value="">Semua</option>
+                        @foreach(['draft','upcoming','ongoing','completed','archived'] as $s)
+                        <option value="{{ $s }}" {{ request('status') === $s ? 'selected' : '' }}>{{ ucfirst($s) }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            <div style="display:flex;gap:6px;justify-content:flex-end;">
+                <a href="{{ route('admin.events.index') }}" class="btn btn-secondary btn-xs"><i class="fa-solid fa-rotate-left"></i> Reset</a>
+                <button type="submit" class="btn btn-primary btn-xs"><i class="fa-solid fa-check"></i> Terapkan</button>
+            </div>
         </form>
     </div>
 
@@ -77,7 +116,7 @@
                         </td>
                         <td style="font-size:13px;">{{ $ev->organizer?->memberName() ?? '—' }}</td>
                         <td style="font-size:12.5px;">{{ $ev->starts_at->translatedFormat('d M Y H.i') }}</td>
-                        <td><span class="badge badge-gray">{{ ucfirst($ev->status) }}</span></td>
+                        <td><span class="badge {{ match($ev->status) { 'upcoming' => 'badge-blue', 'ongoing' => 'badge-green', 'completed', 'archived' => 'badge-gray', default => 'badge-orange' } }}">{{ match($ev->status) { 'draft' => 'Draft', 'upcoming' => 'Akan Datang', 'ongoing' => 'Berlangsung', 'completed' => 'Selesai', 'archived' => 'Diarsipkan', default => ucfirst($ev->status) } }}</span></td>
                         <td>
                             @if($ev->entitlement)
                                 <span class="badge badge-blue">{{ $ev->entitlement->plan_name }}</span>
@@ -131,6 +170,24 @@
 
 @push('scripts')
 <script>
+// Mobile filter toggle
+function toggleEvtFilter() {
+    const panel = document.getElementById('evtFilterPanel');
+    const btn   = document.getElementById('evtFilterToggle');
+    const open  = panel.style.display === 'none' || !panel.style.display;
+    panel.style.display = open ? 'block' : 'none';
+    btn.querySelector('i').className = open ? 'fa-solid fa-xmark' : 'fa-solid fa-sliders';
+}
+(function () {
+    const mq = window.matchMedia('(max-width: 768px)');
+    function apply(e) {
+        document.getElementById('filterDesktopFields').style.display = e.matches ? 'none' : '';
+        document.getElementById('evtFilterToggle').style.display     = e.matches ? '' : 'none';
+    }
+    apply(mq);
+    mq.addEventListener('change', apply);
+})();
+
 function openModal(id) {
     document.getElementById(id).classList.remove('hidden');
     document.body.style.overflow = 'hidden';

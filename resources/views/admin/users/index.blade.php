@@ -69,6 +69,7 @@
                             @unless($user->isAdmin())
                                 <button type="button" class="btn btn-secondary btn-xs" title="Ubah akun member"
                                     data-edit-id="{{ $user->id }}"
+                                    data-edit-url="{{ route('admin.users.update', $user) }}"
                                     data-edit-name="{{ $user->name }}"
                                     data-edit-email="{{ $user->email }}"
                                     data-edit-plan="{{ $user->plan_id ?? '' }}"
@@ -222,7 +223,7 @@ function openCreateModal() {
 
 function openEditModal(btn) {
     const form = document.getElementById('editUserForm');
-    form.action = '/admin/users/' + btn.dataset.editId;
+    form.action = btn.dataset.editUrl;
     document.getElementById('editId').value = btn.dataset.editId;
     form.querySelector('input[name="name"]').value = btn.dataset.editName;
     form.querySelector('input[name="email"]').value = btn.dataset.editEmail;
@@ -255,7 +256,10 @@ syncCreatePlanLock();
         (function () {
             const id = document.getElementById('editId').value;
             if (id) {
-                document.getElementById('editUserForm').action = '/admin/users/' + id;
+                const form = document.getElementById('editUserForm');
+                // Ambil URL dari tombol edit yang sesuai, atau bangun dari id
+                const btn = document.querySelector('[data-edit-id="' + id + '"]');
+                form.action = btn ? btn.dataset.editUrl : (form.dataset.baseUrl || '/admin/users/' + id);
                 if (window.jQuery) {
                     jQuery('#editPlan').val('{{ old('plan_id') }}').trigger('change');
                 }

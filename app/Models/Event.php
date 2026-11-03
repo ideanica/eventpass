@@ -13,7 +13,7 @@ class Event extends Model
 {
     protected $fillable = [
         'organizer_id', 'name', 'category', 'description', 'starts_at', 'ends_at',
-        'venue_name', 'venue_address', 'rsvp_enabled',
+        'venue_name', 'venue_address', 'invitation_url', 'rsvp_enabled',
         'rsvp_deadline', 'allow_plus_one', 'status',
         'brand_color', 'brand_logo_url',
     ];
@@ -88,9 +88,15 @@ class Event extends Model
     /** Basis perhitungan expiry: ends_at, fallback starts_at + 1 hari. */
     public function operationalBaseEnd(): Carbon
     {
-        return $this->ends_at
-            ? $this->ends_at
-            : (clone $this->starts_at)->addDay()->setTime(23, 59);
+        if ($this->ends_at) {
+            return $this->ends_at;
+        }
+
+        // Fallback: starts_at + 1 hari bila ends_at tidak diset.
+        // Guard null agar tidak crash pada event draft tanpa tanggal.
+        $starts = $this->starts_at ?? Carbon::now();
+
+        return (clone $starts)->addDay()->setTime(23, 59);
     }
 
     /**
@@ -100,5 +106,53 @@ class Event extends Model
     public function rsvpActive(): bool
     {
         return config('eventpass.rsvp_feature_always_on') || (bool) $this->rsvp_enabled;
+    }
+
+    /**
+     * Hitung status event yang seharusnya berdasarkan waktu sekarang.
+     *
+     * Dipakai oleh SyncEventStatuses command dan EntitlementService::decide() sebagai fallback.
+     * Tidak menyimpan ke database — hanya mengembalikan string status.
+     *
+     * Mengembalikan null bila status tidak perlu berubah atau tidak bisa ditentukan.
+     */
+    public function computeAutoStatus(): ?string
+    {
+        $now = \Carbon\Carbon::now();
+        $starts = $this->starts_at;
+        $ends = $this->ends_at;
+
+        if ($starts === null || $this->status === 'archived') {
+            return null;
+        }
+
+        if ($now->lt($starts)) {
+            // Belum mulai → upcoming (hanya jika sudah ada entitlement / dipublikasi)
+            if ($this->status === 'draft' && $this->entitlement !== null) {
+                return 'upcoming';
+            }
+
+            return null;
+        }
+
+        // Tentukan batas akhir efektif: ends_at bila diset, atau starts_at + 1 hari
+        // (sesuai operationalBaseEnd, agar konsisten dengan perhitungan expiry entitlement).
+        $effectiveEnd = $ends ?? (clone $starts)->addDay()->setTime(23, 59);
+
+        if ($now->lte($effectiveEnd)) {
+            // Sedang berlangsung
+            if (in_array($this->status, ['draft', 'upcoming'], true)) {
+                return 'ongoing';
+            }
+
+            return null;
+        }
+
+        // Sudah selesai
+        if (in_array($this->status, ['draft', 'upcoming', 'ongoing'], true)) {
+            return 'completed';
+        }
+
+        return null;
     }
 }

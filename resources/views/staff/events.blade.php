@@ -1,19 +1,19 @@
 @extends('layouts.app')
 
-@section('title', 'Scanner Saya')
-@section('page-title', 'Scanner Saya')
+@section('title', __('app.nav.scanner'))
+@section('page-title', __('app.nav.scanner'))
 
 @section('content')
 <div class="card">
     <div class="card-header">
-        <span class="card-title"><i class="fa-solid fa-qrcode" style="color:var(--primary);margin-right:8px;"></i>Event Tugas Saya</span>
+        <span class="card-title"><i class="fa-solid fa-qrcode" style="color:var(--primary);margin-right:8px;"></i>{{ __('app.staff.my_events') }}</span>
     </div>
 
     @if($staffRows->isEmpty())
         <div class="empty-state">
             <i class="fa-solid fa-people-group"></i>
-            <h3>Belum ada penugasan aktif</h3>
-            <p>Anda akan muncul di sini setelah panitia menerima undangan staf Anda. Hubungi penyelenggara event bila menunggu lama.</p>
+            <h3>{{ __('app.staff.no_assignment') }}</h3>
+            <p>{{ __('app.staff.no_assignment_sub') }}</p>
         </div>
     @else
         <div class="table-wrap">
@@ -21,10 +21,10 @@
                 <thead>
                     <tr>
                         <th>#</th>
-                        <th>Event</th>
-                        <th>Mulai</th>
-                        <th>Peran</th>
-                        <th style="text-align:right;">Aksi</th>
+                        <th>{{ __('app.nav.events') }}</th>
+                        <th>{{ __('app.staff.col_start') }}</th>
+                        <th>{{ __('app.subscription.role') }}</th>
+                        <th style="text-align:right;">{{ __('app.guest.actions') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -33,15 +33,15 @@
                         <td class="text-muted">{{ $i + 1 }}</td>
                         <td><strong>{{ $row->event->name }}</strong></td>
                         <td style="font-size:13px;">{{ $row->event->starts_at?->translatedFormat('d M Y H.i') ?? '—' }}</td>
-                        <td><span class="badge badge-blue">{{ $row->role ?: 'Panitia' }}</span></td>
+                        <td><span class="badge badge-blue">{{ $row->role ?: __('app.subscription.default_role') }}</span></td>
                         <td style="text-align:right;">
                             @if($row->event->entitlement?->hasFeature('qr_scanner'))
                                 <a href="{{ route('events.scanner', $row->event) }}" class="btn btn-primary btn-sm">
-                                    <i class="fa-solid fa-qrcode"></i> Buka Scanner
+                                    <i class="fa-solid fa-qrcode"></i> {{ __('app.staff.open_scanner') }}
                                 </a>
                             @else
-                                <span class="btn btn-primary btn-sm" style="opacity:.5;cursor:not-allowed;" title="Fitur Scanner QR tidak termasuk paket event ini.">
-                                    <i class="fa-solid fa-qrcode"></i> Scanner Terkunci
+                                <span class="btn btn-primary btn-sm" style="opacity:.5;cursor:not-allowed;" title="{{ __('app.guest.scanner_disabled') }}">
+                                    <i class="fa-solid fa-qrcode"></i> {{ __('app.staff.scanner_locked') }}
                                 </span>
                             @endif
                         </td>

@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Paket & Pemakaian')
-@section('page-title', 'Paket & Pemakaian')
+@section('title', __('app.nav.plans'))
+@section('page-title', __('app.nav.plans'))
 
 @section('breadcrumb')
 <nav class="page-crumb" aria-label="Breadcrumb">
-    <a href="{{ route('dashboard') }}">Home</a><i class="fa-solid fa-angle-right"></i>
-    <span class="current">Paket &amp; Pemakaian</span>
+    <a href="{{ route('dashboard') }}">{{ __('app.nav.home') }}</a><i class="fa-solid fa-angle-right"></i>
+    <span class="current">{{ __('app.nav.plans') }}</span>
 </nav>
 @endsection
 
@@ -20,14 +20,14 @@
         'attendees' => 'fa-users',
         'staff' => 'fa-user-shield',
     ];
-    $tileLabels = ['invitations' => 'Undangan', 'attendees' => 'Peserta', 'staff' => 'Staf'];
-    $levelFlags = ['warn' => 'Mendekati batas', 'crit' => 'Hampir habis', 'full' => 'Batas tercapai'];
+    $tileLabels = ['invitations' => __('app.plans.invitations'), 'attendees' => __('app.plans.attendees'), 'staff' => __('app.plans.staff')];
+    $levelFlags = ['warn' => __('app.plans.level_warn'), 'crit' => __('app.plans.level_crit'), 'full' => __('app.plans.level_full')];
 @endphp
 <div class="card" style="margin-bottom:20px;">
     <div class="summary-head">
         <div>
-            <span class="card-title"><i class="fa-solid fa-chart-pie" style="color:var(--primary);margin-right:8px;"></i>Ringkasan Seluruh Event</span>
-            <p class="summary-sub">Akumulasi pemakaian kuota dari semua event yang Anda kelola.</p>
+            <span class="card-title"><i class="fa-solid fa-chart-pie" style="color:var(--primary);margin-right:8px;"></i>{{ __('app.plans.summary_title') }}</span>
+            <p class="summary-sub">{{ __('app.plans.summary_sub') }}</p>
         </div>
         <span class="badge badge-blue">{{ $summary['events'] }} event</span>
     </div>
@@ -35,14 +35,14 @@
     <div class="summary-tiles">
         <div class="summary-tile">
             <div class="summary-tile-top">
-                <span class="summary-tile-label">Total Event</span>
+                <span class="summary-tile-label">{{ __('app.dashboard.total_events') }}</span>
                 <span class="summary-tile-icon"><i class="fa-solid fa-calendar-days"></i></span>
             </div>
             <div class="summary-tile-value">{{ $summary['events'] }}</div>
             <div class="summary-tile-meta">
-                {{ $allocated }} berpaket
+                {{ $allocated }} {{ __('app.plans.allocated') }}
                 @if($unallocated > 0)
-                    &middot; {{ $unallocated }} belum dialokasikan
+                    &middot; {{ $unallocated }} {{ __('app.plans.unallocated') }}
                 @endif
             </div>
         </div>
@@ -60,7 +60,7 @@
                 <div class="summary-tile-value">
                     {{ number_format($t['used']) }}<small>
                         @if($t['unlimited'])
-                            / tanpa batas
+                            {{ __('app.plans.unlimited') }}
                         @elseif($hasLimit)
                             / {{ number_format($t['limit']) }}
                         @endif
@@ -75,11 +75,11 @@
                     @if(isset($levelFlags[$t['level']]))
                         <span class="summary-tile-flag {{ $t['level'] }}">{{ $levelFlags[$t['level']] }}</span>
                     @elseif($t['unlimited'])
-                        Ada event dengan kuota tanpa batas
+                        {{ __('app.plans.some_unlimited') }}
                     @elseif($hasLimit)
-                        Sisa {{ number_format($t['remaining']) }} kuota
+                        {{ __('app.plans.remaining', ['n' => number_format($t['remaining'])]) }}
                     @else
-                        Belum ada kuota terpasang
+                        {{ __('app.plans.no_quota') }}
                     @endif
                 </div>
             </div>
@@ -89,7 +89,7 @@
     @if($unallocated > 0)
         <div class="summary-note">
             <i class="fa-solid fa-circle-info"></i>
-            <span>{{ $unallocated }} event belum memiliki alokasi paket, jadi batas kuotanya belum ikut dihitung. Hubungi admin untuk alokasi paket.</span>
+            <span>{{ __('app.plans.unallocated_note', ['n' => $unallocated]) }}</span>
         </div>
     @endif
 </div>
@@ -100,8 +100,8 @@
     <div class="card" style="margin-bottom:20px;">
         <div class="empty-state">
             <i class="fa-solid fa-calendar-plus"></i>
-            <h3>Belum ada event</h3>
-            <p>Paket &amp; pemakaian akan tampil di sini setelah admin membuatkan event untuk Anda.</p>
+            <h3>{{ __('app.event.empty') }}</h3>
+            <p>{{ __('app.plans.no_events_sub') }}</p>
         </div>
     </div>
 @else
@@ -117,10 +117,10 @@
                 </span>
                 <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                     @if($ent)
-                        <span class="badge badge-blue">{{ $ent->plan_name ?: 'Tanpa paket' }}</span>
+                        <span class="badge badge-blue">{{ $ent->plan_name ?: __('app.event.no_plan') }}</span>
                         @include('partials.entitlement-status-badge', ['entitlement' => $ent, 'dense' => true])
                     @else
-                        <span class="badge badge-gray">Belum ada alokasi paket</span>
+                        <span class="badge badge-gray">{{ __('app.plans.no_allocation') }}</span>
                     @endif
                 </span>
             </div>
@@ -130,24 +130,24 @@
                     <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
                         <span style="font-size:12px;color:var(--text-muted);">
                             @if($ent->expires_at)
-                                Akses sampai {{ $ent->expires_at->translatedFormat('d F Y H.i') }} WIB
+                                {{ __('app.plans.access_until', ['date' => $ent->expires_at->translatedFormat('d F Y H.i')]) }}
                             @else
-                                Akses permanen
+                                {{ __('app.plans.access_permanent') }}
                             @endif
                         </span>
                         <span style="display:flex;gap:14px;">
                             <a href="{{ route('events.show', $event) }}" style="font-size:13px;font-weight:600;color:var(--primary);text-decoration:none;">
-                                Kelola event <i class="fa-solid fa-arrow-right" style="font-size:11px;"></i>
+                                {{ __('app.plans.manage_event') }} <i class="fa-solid fa-arrow-right" style="font-size:11px;"></i>
                             </a>
                             <a href="{{ route('events.subscription', $event) }}" style="font-size:13px;font-weight:600;color:var(--primary);text-decoration:none;">
-                                Detail paket event <i class="fa-solid fa-arrow-right" style="font-size:11px;"></i>
+                                {{ __('app.plans.detail_package') }} <i class="fa-solid fa-arrow-right" style="font-size:11px;"></i>
                             </a>
                         </span>
                     </div>
                 @else
                     <p style="font-size:13px;color:var(--text-muted);margin:0;">
-                        Event ini belum memiliki alokasi paket. Hubungi admin untuk alokasi paket.
-                        <a href="{{ route('events.show', $event) }}" style="color:var(--primary);font-weight:600;">Buka event</a>
+                        {{ __('app.plans.no_package_desc') }}
+                        <a href="{{ route('events.show', $event) }}" style="color:var(--primary);font-weight:600;">{{ __('app.plans.open_event') }}</a>
                     </p>
                 @endif
             </div>
@@ -158,22 +158,22 @@
 {{-- Riwayat paket per event --}}
 <div class="card" style="margin-top:8px;margin-bottom:20px;">
     <div class="card-header">
-        <span class="card-title"><i class="fa-solid fa-clock-rotate-left" style="color:var(--primary);margin-right:8px;"></i>Riwayat Paket per Event</span>
+        <span class="card-title"><i class="fa-solid fa-clock-rotate-left" style="color:var(--primary);margin-right:8px;"></i>{{ __('app.plans.history_title') }}</span>
     </div>
     @if($history->isEmpty())
         <p style="padding:16px;font-size:13px;color:var(--text-muted);margin:0;">
-            Belum ada riwayat alokasi lama — setiap event Anda masih memakai alokasi paket pertamanya.
+            {{ __('app.plans.no_history') }}
         </p>
     @else
         <div class="table-wrap">
             <table>
                 <thead>
                     <tr>
-                        <th>Event</th>
-                        <th>Paket</th>
-                        <th>Status</th>
-                        <th>Aktivasi</th>
-                        <th>Kedaluwarsa</th>
+                        <th>{{ __('app.nav.events') }}</th>
+                        <th>{{ __('app.subscription.plan') }}</th>
+                        <th>{{ __('app.guest.status') }}</th>
+                        <th>{{ __('app.plans.col_activation') }}</th>
+                        <th>{{ __('app.plans.col_expiry') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -183,14 +183,14 @@
                             <td>{{ $row->plan_name ?: '—' }}</td>
                             <td><span class="badge {{ $row->statusBadge() }}">{{ $row->statusLabel() }}</span></td>
                             <td style="font-size:12.5px;color:var(--text-muted);">{{ $row->activated_at ? $row->activated_at->translatedFormat('d M Y') : '—' }}</td>
-                            <td style="font-size:12.5px;color:var(--text-muted);">{{ $row->expires_at ? $row->expires_at->translatedFormat('d M Y') : 'Permanen' }}</td>
+                            <td style="font-size:12.5px;color:var(--text-muted);">{{ $row->expires_at ? $row->expires_at->translatedFormat('d M Y') : __('app.plans.permanent') }}</td>
                         </tr>
                     @endforeach
                 </tbody>
             </table>
         </div>
         <p style="padding:12px 16px;font-size:12px;color:var(--text-muted);margin:0;">
-            Riwayat bersifat baca-saja. Pergantian dan perpanjangan paket dilakukan oleh admin.
+            {{ __('app.plans.history_note') }}
         </p>
     @endif
 </div>
@@ -198,20 +198,20 @@
 {{-- Katalog paket sistem --}}
 <div class="card">
     <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <span class="card-title"><i class="fa-solid fa-layer-group" style="color:var(--primary);margin-right:8px;"></i>Paket yang Tersedia di Sistem</span>
+        <span class="card-title"><i class="fa-solid fa-layer-group" style="color:var(--primary);margin-right:8px;"></i>{{ __('app.plans.available_title') }}</span>
         @if($plans->isNotEmpty())
             <button type="button" class="btn btn-secondary btn-sm" onclick="openModal('planCompareModal')">
-                <i class="fa-solid fa-table-columns"></i> Bandingkan Paket
+                <i class="fa-solid fa-table-columns"></i> {{ __('app.plans.compare') }}
             </button>
         @endif
     </div>
     <div style="padding:16px;">
         <div class="locked-note" style="margin-bottom:14px;">
             <i class="fa-solid fa-lock" style="margin-right:6px;"></i>
-            Daftar ini hanya pembanding informasi. Untuk pindah paket, ajukan ke admin — admin yang mengalokasikan paket ke event Anda.
+            {{ __('app.plans.available_note') }}
         </div>
         @if($plans->isEmpty())
-            <p style="font-size:13px;color:var(--text-muted);margin:0;">Belum ada paket aktif di sistem.</p>
+            <p style="font-size:13px;color:var(--text-muted);margin:0;">{{ __('app.plans.no_plans') }}</p>
         @else
             <div class="plan-row">
                 @foreach($plans as $p)
@@ -229,12 +229,12 @@
 <div class="modal-backdrop hidden" id="planCompareModal">
     <div class="modal modal-wide">
         <div class="modal-header">
-            <span class="modal-title"><i class="fa-solid fa-table-columns" style="color:var(--primary);margin-right:8px;"></i>Perbandingan Paket</span>
+            <span class="modal-title"><i class="fa-solid fa-table-columns" style="color:var(--primary);margin-right:8px;"></i>{{ __('app.plans.compare_title') }}</span>
             <button class="modal-close" onclick="closeModal('planCompareModal')"><i class="fa-solid fa-xmark"></i></button>
         </div>
         @include('partials.plan-comparison-table', ['plans' => $plans])
         <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" onclick="closeModal('planCompareModal')">Tutup</button>
+            <button type="button" class="btn btn-secondary" onclick="closeModal('planCompareModal')">{{ __('app.action.close') }}</button>
         </div>
     </div>
 </div>

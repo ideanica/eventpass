@@ -46,6 +46,9 @@ class StaffController extends Controller
 
         DB::transaction(function () use ($event, $data) {
             $this->usage->lockEvent($event);
+            // validateStaffCreate sudah dipanggil di validateStaffCreation() di atas.
+            // Di sini hanya lock + insert agar row yang sudah terhitung tidak berubah
+            // di antara validasi dan insert (race-condition safe).
             $this->usage->validateStaffCreate($event);
 
             Staff::invite(

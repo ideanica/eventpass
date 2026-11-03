@@ -1,49 +1,49 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard')
-@section('page-title', 'Dashboard')
+@section('title', __('app.nav.dashboard'))
+@section('page-title', __('app.nav.dashboard'))
 
 @section('content')
 <div class="stats-grid">
     <div class="stat-card">
         <div class="stat-icon blue"><i class="fa-solid fa-calendar-days"></i></div>
         <div class="stat-value">{{ $stats['total_events'] }}</div>
-        <div class="stat-label">Total Event</div>
+        <div class="stat-label">{{ __('app.dashboard.total_events') }}</div>
     </div>
     <div class="stat-card">
         <div class="stat-icon blue"><i class="fa-solid fa-users"></i></div>
         <div class="stat-value">{{ $stats['total_guests'] }}</div>
-        <div class="stat-label">Total Tamu</div>
+        <div class="stat-label">{{ __('app.dashboard.total_guests') }}</div>
     </div>
     <div class="stat-card">
         <div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div>
         <div class="stat-value">{{ $stats['checked_in'] }}</div>
-        <div class="stat-label">Sudah Check-in</div>
+        <div class="stat-label">{{ __('app.dashboard.checked_in') }}</div>
     </div>
     <div class="stat-card">
         <div class="stat-icon orange"><i class="fa-solid fa-clock"></i></div>
         <div class="stat-value">{{ $stats['not_checked_in'] }}</div>
-        <div class="stat-label">Belum Check-in</div>
+        <div class="stat-label">{{ __('app.dashboard.not_checked_in') }}</div>
     </div>
 </div>
 
 <div class="card">
     <div class="card-header">
-        <span class="card-title"><i class="fa-solid fa-calendar-days" style="color:var(--primary);margin-right:8px;"></i>Event Terbaru</span>
-        <a href="{{ route('events.index') }}" class="btn btn-secondary btn-sm">Lihat Semua</a>
+        <span class="card-title"><i class="fa-solid fa-calendar-days" style="color:var(--primary);margin-right:8px;"></i>{{ __('app.dashboard.recent_events') }}</span>
+        <a href="{{ route('events.index') }}" class="btn btn-secondary btn-sm">{{ __('app.dashboard.see_all') }}</a>
     </div>
 
     @if($recentEvents->isEmpty())
         <div class="empty-state">
             <i class="fa-solid fa-calendar-plus"></i>
-            <h3>Belum ada event</h3>
+            <h3>{{ __('app.event.empty') }}</h3>
             @can('create', App\Models\Event::class)
-                <p>Mulai dengan membuat event pertama Anda</p>
+                <p>{{ __('app.event.empty_start') }}</p>
                 <a href="{{ route('admin.events.create') }}" class="btn btn-primary btn-sm" style="margin-top:8px;">
-                    <i class="fa-solid fa-plus"></i> Buat Event
+                    <i class="fa-solid fa-plus"></i> {{ __('app.dashboard.create_event') }}
                 </a>
             @else
-                <p>Pembuatan event dilakukan oleh admin. Hubungi admin untuk mengajukan event baru.</p>
+                <p>{{ __('app.dashboard.contact_admin') }}</p>
             @endcan
         </div>
     @else
@@ -51,13 +51,13 @@
             <table>
                 <thead>
                     <tr>
-                        <th>Nama Event</th>
-                        <th>Tanggal</th>
-                        <th>Total Tamu</th>
-                        <th>Check-in</th>
-                        <th>Progress</th>
-                        <th>Paket &amp; Akses</th>
-                        <th>Status</th>
+                        <th>{{ __('app.dashboard.event_name') }}</th>
+                        <th>{{ __('app.dashboard.date') }}</th>
+                        <th>{{ __('app.dashboard.total_guests') }}</th>
+                        <th>{{ __('app.dashboard.checked_in') }}</th>
+                        <th>{{ __('app.dashboard.progress') }}</th>
+                        <th>{{ __('app.dashboard.plan_access') }}</th>
+                        <th>{{ __('app.guest.status') }}</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -69,7 +69,7 @@
                             <br><small class="text-muted">{{ $event->category }}</small>
                         </td>
                         <td>
-                            <small>{{ $event->starts_at->format('d M Y') }}</small>
+                            <small>{{ $event->starts_at->translatedFormat('d M Y') }}</small>
                         </td>
                         <td><strong>{{ $event->guests_count }}</strong></td>
                         <td>
@@ -86,29 +86,20 @@
                         </td>
                         <td style="min-width:150px;">
                             @php $inv = $usageBatch['per_event'][$event->id]['invitations'] ?? null; @endphp
-                            <span class="badge badge-blue">{{ $event->entitlement?->plan_name ?? 'Tanpa paket' }}</span>
+                            <span class="badge badge-blue">{{ $event->entitlement?->plan_name ?? __('app.event.no_plan') }}</span>
                             @include('partials.entitlement-status-badge', ['entitlement' => $event->entitlement, 'dense' => true])
                             @if($inv)
                                 <small class="text-muted" style="display:block;margin-top:4px;">
-                                    {{ number_format($inv['used']) }}{{ $inv['limit'] !== null ? ' / ' . number_format($inv['limit']) : '' }} undangan
+                                    {{ number_format($inv['used']) }}{{ $inv['limit'] !== null ? ' / ' . number_format($inv['limit']) : '' }} {{ __('app.dashboard.invitations') }}
                                 </small>
                             @endif
                         </td>
                         <td>
-                            @php
-                                $badgeClass = match($event->status) {
-                                    'upcoming' => 'badge-blue',
-                                    'ongoing'  => 'badge-green',
-                                    'completed'=> 'badge-gray',
-                                    'archived' => 'badge-gray',
-                                    default    => 'badge-orange',
-                                };
-                            @endphp
-                            <span class="badge {{ $badgeClass }}">{{ ucfirst($event->status) }}</span>
+                            @include('partials.event-status-badge', ['status' => $event->status])
                         </td>
                         <td>
                             <a href="{{ route('events.show', $event) }}" class="btn btn-secondary btn-xs">
-                                <i class="fa-solid fa-eye"></i> Detail
+                                <i class="fa-solid fa-eye"></i> {{ __('app.dashboard.detail') }}
                             </a>
                         </td>
                     </tr>

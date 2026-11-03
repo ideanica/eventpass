@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'Laporan Kehadiran')
-@section('page-title', 'Laporan Kehadiran — ' . $event->name)
+@section('title', __('app.report.title'))
+@section('page-title', __('app.report.title') . ' — ' . $event->name)
 
 @section('breadcrumb')
 <nav class="page-crumb" aria-label="Breadcrumb">
-    <a href="{{ route('dashboard') }}">Home</a><i class="fa-solid fa-angle-right"></i>
-    <a href="{{ route('events.index') }}">Events</a><i class="fa-solid fa-angle-right"></i>
+    <a href="{{ route('dashboard') }}">{{ __('app.nav.home') }}</a><i class="fa-solid fa-angle-right"></i>
+    <a href="{{ route('events.index') }}">{{ __('app.nav.events') }}</a><i class="fa-solid fa-angle-right"></i>
     <a href="{{ route('events.show', $event) }}">{{ $event->name }}</a><i class="fa-solid fa-angle-right"></i>
-    <span class="current">Laporan</span>
+    <span class="current">{{ __('app.report.title') }}</span>
 </nav>
 @endsection
 
@@ -23,36 +23,36 @@
     <div class="stat-card">
         <div class="stat-icon blue"><i class="fa-solid fa-paper-plane"></i></div>
         <div class="stat-value">{{ number_format($usage['invitations']) }}</div>
-        <div class="stat-label">Undangan Terkirim</div>
+        <div class="stat-label">{{ __('app.report.invitations_sent') }}</div>
     </div>
     <div class="stat-card">
         <div class="stat-icon blue"><i class="fa-solid fa-chair"></i></div>
         <div class="stat-value">{{ number_format($usage['attendees']) }}</div>
-        <div class="stat-label">Kursi Terdaftar</div>
+        <div class="stat-label">{{ __('app.report.seats_registered') }}</div>
     </div>
     <div class="stat-card">
         <div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div>
         <div class="stat-value">{{ number_format($usage['checkin_attendees']) }}</div>
-        <div class="stat-label">Hadir Check-in (orang)</div>
+        <div class="stat-label">{{ __('app.report.checked_in_people') }}</div>
     </div>
     <div class="stat-card">
         <div class="stat-icon orange"><i class="fa-solid fa-percent"></i></div>
         <div class="stat-value">{{ $attendanceRate }}%</div>
-        <div class="stat-label">Tingkat Kehadiran</div>
+        <div class="stat-label">{{ __('app.report.attendance_rate') }}</div>
     </div>
 </div>
 
 <div class="grid-2col" style="margin-bottom:20px;">
     <div class="card">
         <div class="card-header">
-            <span class="card-title"><i class="fa-solid fa-envelope-open-text" style="color:var(--primary);margin-right:8px;"></i>Respons RSVP</span>
-            <span style="font-size:12.5px;color:var(--text-muted);">{{ number_format($usage['invitations']) }} tamu</span>
+            <span class="card-title"><i class="fa-solid fa-envelope-open-text" style="color:var(--primary);margin-right:8px;"></i>{{ __('app.report.rsvp_response') }}</span>
+            <span style="font-size:12.5px;color:var(--text-muted);">{{ number_format($usage['invitations']) }} {{ __('app.report.guests') }}</span>
         </div>
         <div style="padding:16px;display:flex;flex-direction:column;gap:14px;">
             @foreach([
-                ['label' => 'Hadir', 'count' => $rsvpBreakdown['attending'] ?? 0, 'level' => ''],
-                ['label' => 'Belum merespons', 'count' => $rsvpBreakdown['pending'] ?? 0, 'level' => 'amber'],
-                ['label' => 'Berhalangan', 'count' => $rsvpBreakdown['declined'] ?? 0, 'level' => 'red'],
+                ['label' => __('app.rsvp.attending'), 'count' => $rsvpBreakdown['attending'] ?? 0, 'level' => ''],
+                ['label' => __('app.report.rsvp_no_response'), 'count' => $rsvpBreakdown['pending'] ?? 0, 'level' => 'amber'],
+                ['label' => __('app.rsvp.declined'), 'count' => $rsvpBreakdown['declined'] ?? 0, 'level' => 'red'],
             ] as $row)
                 <div class="usage-row">
                     <div class="usage-head">
@@ -69,13 +69,13 @@
 
     <div class="card">
         <div class="card-header">
-            <span class="card-title"><i class="fa-solid fa-clipboard-check" style="color:var(--primary);margin-right:8px;"></i>Status Check-in</span>
-            <span style="font-size:12.5px;color:var(--text-muted);">{{ number_format($usage['invitations']) }} tamu</span>
+            <span class="card-title"><i class="fa-solid fa-clipboard-check" style="color:var(--primary);margin-right:8px;"></i>{{ __('app.report.checkin_status') }}</span>
+            <span style="font-size:12.5px;color:var(--text-muted);">{{ number_format($usage['invitations']) }} {{ __('app.report.guests') }}</span>
         </div>
         <div style="padding:16px;display:flex;flex-direction:column;gap:14px;">
             @foreach([
-                ['label' => 'Sudah check-in', 'count' => $checkInBreakdown['checked_in'] ?? 0, 'level' => ''],
-                ['label' => 'Belum check-in', 'count' => $checkInBreakdown['not_checked_in'] ?? 0, 'level' => 'amber'],
+                ['label' => __('app.dashboard.checked_in'), 'count' => $checkInBreakdown['checked_in'] ?? 0, 'level' => ''],
+                ['label' => __('app.dashboard.not_checked_in'), 'count' => $checkInBreakdown['not_checked_in'] ?? 0, 'level' => 'amber'],
             ] as $row)
                 <div class="usage-row">
                     <div class="usage-head">
@@ -93,23 +93,23 @@
 
 <div class="card" style="margin-bottom:20px;">
     <div class="card-header">
-        <span class="card-title"><i class="fa-solid fa-users-rectangle" style="color:var(--primary);margin-right:8px;"></i>Per Kategori Tamu</span>
+        <span class="card-title"><i class="fa-solid fa-users-rectangle" style="color:var(--primary);margin-right:8px;"></i>{{ __('app.report.by_category') }}</span>
     </div>
     @if($categoryStats->isEmpty())
         <div class="empty-state" style="padding:28px 0;">
             <i class="fa-solid fa-users"></i>
-            <h3>Belum ada data tamu</h3>
-            <p>Laporan akan terisi otomatis setelah tamu undangan ditambahkan.</p>
+            <h3>{{ __('app.report.no_guest_data') }}</h3>
+            <p>{{ __('app.report.no_guest_data_sub') }}</p>
         </div>
     @else
         <div class="table-wrap">
             <table>
                 <thead>
                     <tr>
-                        <th>Kategori</th>
-                        <th style="text-align:right;">Undangan</th>
-                        <th style="text-align:right;">Kursi</th>
-                        <th style="text-align:right;">Check-in (tamu)</th>
+                        <th>{{ __('app.guest.category') }}</th>
+                        <th style="text-align:right;">{{ __('app.report.invitations_col') }}</th>
+                        <th style="text-align:right;">{{ __('app.report.seats_col') }}</th>
+                        <th style="text-align:right;">{{ __('app.report.checkin_guests_col') }}</th>
                         <th style="text-align:right;">%</th>
                     </tr>
                 </thead>
@@ -131,13 +131,13 @@
 
 <div class="card">
     <div class="card-header">
-        <span class="card-title"><i class="fa-solid fa-clock-rotate-left" style="color:var(--primary);margin-right:8px;"></i>Check-in Terbaru (maks. 20)</span>
+        <span class="card-title"><i class="fa-solid fa-clock-rotate-left" style="color:var(--primary);margin-right:8px;"></i>{{ __('app.report.recent_checkins') }}</span>
     </div>
     @if($recentCheckIns->isEmpty())
         <div class="empty-state" style="padding:28px 0;">
             <i class="fa-solid fa-qrcode"></i>
-            <h3>Belum ada aktivitas check-in</h3>
-            <p>Check-in pertama akan muncul di sini setelah pemindaian QR lewat scanner.</p>
+            <h3>{{ __('app.report.no_checkin') }}</h3>
+            <p>{{ __('app.report.no_checkin_sub') }}</p>
         </div>
     @else
         <div class="table-wrap">
@@ -145,9 +145,9 @@
                 <thead>
                     <tr>
                         <th>#</th>
-                        <th>Tamu</th>
-                        <th style="text-align:center;">Jumlah Orang</th>
-                        <th>Waktu Check-in</th>
+                        <th>{{ __('app.report.guest_col') }}</th>
+                        <th style="text-align:center;">{{ __('app.report.people_count') }}</th>
+                        <th>{{ __('app.report.checkin_time') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -166,9 +166,8 @@
 </div>
 
 <div style="margin-top:16px;display:flex;gap:10px;align-items:center;">
-    <a href="{{ route('events.show', $event) }}" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Kembali ke Event</a>
     @if($entitlement->hasFeature('guest_export'))
-        <a href="{{ route('guests.export', $event) }}" class="btn btn-primary"><i class="fa-solid fa-file-csv"></i> Ekspor CSV</a>
+        <a href="{{ route('guests.export', $event) }}" class="btn btn-primary"><i class="fa-solid fa-file-csv"></i> {{ __('app.report.export_csv') }}</a>
     @endif
 </div>
 
