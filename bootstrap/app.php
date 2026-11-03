@@ -18,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Vercel melayani app di belakang proxy: header x-forwarded-proto/host
+        // menentukan skema URL asli. Tanpa ini url() menghasilkan http:// di production.
+        $middleware->trustProxies(at: '*');
         $middleware->web(append: [SetLocale::class]);
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,

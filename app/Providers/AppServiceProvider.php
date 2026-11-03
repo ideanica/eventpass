@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Services\Billing\PaymentGateway;
 use App\Services\Billing\SimulatedGateway;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -23,6 +24,10 @@ class AppServiceProvider extends ServiceProvider
     {
         if (! ! function_exists('date_default_timezone_set')) {
             date_default_timezone_set('Asia/Jakarta');
+        }
+
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
         }
     }
 }
