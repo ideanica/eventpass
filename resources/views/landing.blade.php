@@ -66,8 +66,7 @@
         .perks { margin-top: 64px; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--hairline); }
         .perk { padding: 26px 24px; text-align: left; }
         .perk + .perk { border-left: 1px solid var(--hairline); }
-        .perk i { font-size: 17px; color: var(--primary); }
-        .perk h6 { margin-top: 12px; font-size: 15.5px; font-weight: 700; color: var(--text); }
+        .perk h6 { font-size: 15.5px; font-weight: 700; color: var(--text); }
         .perk p { margin-top: 5px; font-size: 14px; line-height: 1.55; color: var(--muted); }
 
         /* ===== LOGO WALL ===== */
@@ -149,17 +148,14 @@
 
             <div class="perks">
                 <div class="perk">
-                    <i class="fa-solid fa-tags" aria-hidden="true"></i>
                     <h6>Harga paket fleksibel</h6>
                     <p>Bayar per event, tanpa kontrak panjang.</p>
                 </div>
                 <div class="perk">
-                    <i class="fa-solid fa-bolt" aria-hidden="true"></i>
                     <h6>Check-in tercepat</h6>
                     <p>Scan QR atau manual dengan satu perangkat.</p>
                 </div>
                 <div class="perk">
-                    <i class="fa-solid fa-heart" aria-hidden="true"></i>
                     <h6>Dibuat untuk hari-H</h6>
                     <p>Antarmuka yang dimengerti panitia lapangan.</p>
                 </div>
