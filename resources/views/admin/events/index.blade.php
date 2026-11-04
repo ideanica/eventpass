@@ -95,7 +95,7 @@
             @endif
         </div>
     @else
-        <div class="table-wrap">
+        <div class="table-wrap stack">
             <table>
                 <thead>
                     <tr>
@@ -110,14 +110,14 @@
                 <tbody>
                     @foreach($events as $ev)
                     <tr>
-                        <td>
+                        <td data-label="Event">
                             <strong>{{ $ev->name }}</strong>
                             <div class="text-muted" style="font-size:11.5px;">{{ $ev->category }}{{ $ev->venue_name ? ' · '.$ev->venue_name : '' }}</div>
                         </td>
-                        <td style="font-size:13px;">{{ $ev->organizer?->memberName() ?? '—' }}</td>
-                        <td style="font-size:12.5px;">{{ $ev->starts_at->translatedFormat('d M Y H.i') }}</td>
-                        <td><span class="badge {{ match($ev->status) { 'upcoming' => 'badge-blue', 'ongoing' => 'badge-green', 'completed', 'archived' => 'badge-gray', default => 'badge-orange' } }}">{{ match($ev->status) { 'draft' => 'Draft', 'upcoming' => 'Akan Datang', 'ongoing' => 'Berlangsung', 'completed' => 'Selesai', 'archived' => 'Diarsipkan', default => ucfirst($ev->status) } }}</span></td>
-                        <td>
+                        <td style="font-size:13px;" data-label="Organizer">{{ $ev->organizer?->memberName() ?? '—' }}</td>
+                        <td style="font-size:12.5px;" data-label="Mulai">{{ $ev->starts_at->translatedFormat('d M Y H.i') }}</td>
+                        <td data-label="Status"><span class="badge {{ match($ev->status) { 'upcoming' => 'badge-blue', 'ongoing' => 'badge-green', 'completed', 'archived' => 'badge-gray', default => 'badge-orange' } }}">{{ match($ev->status) { 'draft' => 'Draft', 'upcoming' => 'Akan Datang', 'ongoing' => 'Berlangsung', 'completed' => 'Selesai', 'archived' => 'Diarsipkan', default => ucfirst($ev->status) } }}</span></td>
+                        <td data-label="Paket &amp; Akses">
                             @if($ev->entitlement)
                                 <span class="badge badge-blue">{{ $ev->entitlement->plan_name }}</span>
                                 @include('partials.entitlement-status-badge', ['entitlement' => $ev->entitlement, 'dense' => true])
@@ -125,7 +125,7 @@
                                 <a href="{{ route('admin.entitlements.assign.form') }}?event_id={{ $ev->id }}" class="badge badge-orange" style="text-decoration:none;">Belum ada paket — alokasikan</a>
                             @endif
                         </td>
-                        <td style="text-align:right;white-space:nowrap;">
+                        <td style="text-align:right;white-space:nowrap;" data-label="Aksi">
                             <a href="{{ route('admin.events.edit', $ev) }}" class="btn btn-secondary btn-xs" title="Edit informasi"><i class="fa-solid fa-pen"></i></a>
                             <button type="button" class="btn btn-danger btn-xs" title="Hapus event"
                                 onclick="openDeleteModal({{ $ev->id }}, '{{ addslashes($ev->name) }}')">

@@ -126,8 +126,22 @@
         tbody tr:last-child td { border-bottom: none; }
         tbody tr:hover td { background: var(--page-bg); }
 
+        /* Mode kartu untuk tabel data di layar sempit: tiap baris jadi kartu, tiap sel berlabel */
+        @media(max-width: 768px) {
+            .table-wrap.stack { overflow: visible; }
+            .table-wrap.stack table { display: block; }
+            .table-wrap.stack thead { display: none; }
+            .table-wrap.stack tbody { display: block; }
+            .table-wrap.stack tr { display: block; background: var(--white); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; padding: 2px 14px; box-shadow: var(--shadow); }
+            .table-wrap.stack td { display: flex; justify-content: space-between; align-items: center; gap: 14px; border-bottom: 1px solid #f2f4f6; padding: 10px 0; font-size: 13px; text-align: right; }
+            .table-wrap.stack tr td:last-child { border-bottom: none; }
+            .table-wrap.stack td::before { content: attr(data-label); font-size: 10.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .4px; flex: 0 0 auto; text-align: left; }
+            .table-wrap.stack td:not([data-label])::before { display: none; }
+            .table-wrap.stack .guest-name-block { text-align: right; }
+        }
+
         /* ===== BADGES ===== */
-        .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+        .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
         .badge-green { background: var(--success-bg); color: #039855; }
         .badge-orange { background: var(--warning-bg); color: #dc6803; }
         .badge-red { background: var(--danger-bg); color: #d92d20; }
@@ -282,6 +296,11 @@
             .sidebar-overlay.show { display: block; }
             .card-header { flex-wrap: wrap; gap: 10px; }
             .page-body { padding: 20px; }
+        }
+
+        /* Tablet: grid katalog event pakai kartu lebih ramping agar 2 kolom */
+        @media(max-width: 834px) {
+            .events-grid { grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); }
         }
 
         /* Mobile: topbar dua baris (search full-width di baris kedua) */
@@ -470,6 +489,7 @@
         html.dark .modal { background: #1e2635; }
         html.dark .table-wrap table { color: var(--text); }
         html.dark tbody td { border-bottom-color: #232f43; }
+        html.dark .table-wrap.stack td { border-bottom-color: #232f43; }
         html.dark tbody tr:hover td { background: #182234; }
         html.dark .badge-green, html.dark .alert-success { color: #3ecf8e; }
         html.dark .badge-orange, html.dark .alert-warning { color: #fdbd7f; }

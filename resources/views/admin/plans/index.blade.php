@@ -82,7 +82,7 @@ function togglePlanFilter() {
 </script>
 @endpush
 
-    <div class="table-wrap">
+    <div class="table-wrap stack">
         <table>
             <thead>
                 <tr>
@@ -97,19 +97,19 @@ function togglePlanFilter() {
             <tbody>
                 @forelse($plans as $plan)
                     <tr>
-                        <td><span class="badge badge-blue">{{ $plan->name }}</span></td>
-                        <td>{{ $plan->priceLabel() }}</td>
-                        <td>
+                        <td data-label="Plan"><span class="badge badge-blue">{{ $plan->name }}</span></td>
+                        <td data-label="Harga">{{ $plan->priceLabel() }}</td>
+                        <td data-label="Status">
                             @php $stBadge = ['active' => 'badge-green', 'inactive' => 'badge-orange', 'archived' => 'badge-gray'][$plan->status] ?? 'badge-gray'; @endphp
                             <span class="badge {{ $stBadge }}">{{ ucfirst($plan->status) }}</span>
                         </td>
-                        <td style="font-size:12.5px;color:var(--text-muted);">
+                        <td style="font-size:12.5px;color:var(--text-muted);" data-label="Batas Utama">
                             Undangan: {{ $plan->max_invitations === null ? '∞' : number_format($plan->max_invitations) }}<br>
                             Peserta: {{ $plan->max_attendees === null ? '∞' : number_format($plan->max_attendees) }} ·
                             Staf: {{ $plan->max_staff === null ? '∞' : number_format($plan->max_staff) }}
                         </td>
-                        <td style="font-size:12.5px;color:var(--text-muted);">{{ $plan->validityLabel() }}</td>
-                        <td style="text-align:right;white-space:nowrap;">
+                        <td style="font-size:12.5px;color:var(--text-muted);" data-label="Masa Berlaku">{{ $plan->validityLabel() }}</td>
+                        <td style="text-align:right;white-space:nowrap;" data-label="Aksi">
                             <a href="{{ route('admin.plans.show', $plan) }}" class="btn btn-secondary btn-xs" title="Detail"><i class="fa-solid fa-eye"></i></a>
                             <a href="{{ route('admin.plans.edit', $plan) }}" class="btn btn-secondary btn-xs" title="Ubah"><i class="fa-solid fa-pen"></i></a>
                             <form action="{{ route('admin.plans.archive', $plan) }}" method="POST" style="display:inline;">

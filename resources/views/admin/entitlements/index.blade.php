@@ -135,7 +135,7 @@ function toggleEntFilter() {
             <p>{{ $mode === 'live' ? 'Belum ada alokasi paket aktif — alokasikan lewat tombol Alokasi Paket Baru atau halaman Kelola Event.' : 'Belum ada riwayat alokasi paket.' }}</p>
         </div>
     @else
-        <div class="table-wrap">
+        <div class="table-wrap stack">
             <table>
                 <thead>
                     <tr>
@@ -152,13 +152,13 @@ function toggleEntFilter() {
                 <tbody>
                     @foreach($entitlements as $ent)
                     <tr>
-                        <td><strong>{{ $ent->event?->name ?? '— (event dihapus)' }}</strong></td>
-                        <td style="font-size:13px;">{{ $ent->organizer?->memberName() ?? '—' }}</td>
-                        <td><span class="badge badge-blue">{{ $ent->plan_name }}</span></td>
-                        <td><span class="badge {{ $ent->statusBadge() }}">{{ $ent->statusLabel() }}</span></td>
-                        <td style="font-size:12px;">{{ $ent->activated_at ? $ent->activated_at->translatedFormat('d M Y') : '—' }}</td>
-                        <td style="font-size:12px;">{{ $ent->expires_at ? $ent->expires_at->translatedFormat('d M Y') : 'Permanen' }}</td>
-                        <td style="font-size:12px;">
+                        <td data-label="Event"><strong>{{ $ent->event?->name ?? '— (event dihapus)' }}</strong></td>
+                        <td style="font-size:13px;" data-label="Organizer">{{ $ent->organizer?->memberName() ?? '—' }}</td>
+                        <td data-label="Paket"><span class="badge badge-blue">{{ $ent->plan_name }}</span></td>
+                        <td data-label="Status"><span class="badge {{ $ent->statusBadge() }}">{{ $ent->statusLabel() }}</span></td>
+                        <td style="font-size:12px;" data-label="Aktivasi">{{ $ent->activated_at ? $ent->activated_at->translatedFormat('d M Y') : '—' }}</td>
+                        <td style="font-size:12px;" data-label="Kedaluwarsa">{{ $ent->expires_at ? $ent->expires_at->translatedFormat('d M Y') : 'Permanen' }}</td>
+                        <td style="font-size:12px;" data-label="Sisa">
                             @if($ent->isPerpetual())
                                 <span class="text-muted">∞</span>
                             @elseif($ent->daysRemaining() === 0)
@@ -167,7 +167,7 @@ function toggleEntFilter() {
                                 {{ $ent->daysRemaining() }} hari
                             @endif
                         </td>
-                        <td style="text-align:right;">
+                        <td style="text-align:right;" data-label="Aksi">
                             <a href="{{ route('admin.entitlements.show', $ent) }}" class="btn btn-secondary btn-xs"><i class="fa-solid fa-sliders"></i> Kelola</a>
                         </td>
                     </tr>

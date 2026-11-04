@@ -102,7 +102,7 @@
             <p>{{ __('app.report.no_guest_data_sub') }}</p>
         </div>
     @else
-        <div class="table-wrap">
+        <div class="table-wrap stack">
             <table>
                 <thead>
                     <tr>
@@ -116,11 +116,11 @@
                 <tbody>
                     @foreach($categoryStats as $row)
                     <tr>
-                        <td><span class="badge badge-blue">{{ $row->category ?: 'Regular' }}</span></td>
-                        <td style="text-align:right;">{{ number_format($row->invitations) }}</td>
-                        <td style="text-align:right;">{{ number_format($row->attendees) }}</td>
-                        <td style="text-align:right;">{{ number_format($row->checked_in) }}</td>
-                        <td style="text-align:right;color:var(--text-muted);">{{ $pct($row->checked_in) }}%</td>
+                        <td data-label="{{ __('app.guest.category') }}"><span class="badge badge-blue">{{ $row->category ?: 'Regular' }}</span></td>
+                        <td data-label="{{ __('app.report.invitations_col') }}" style="text-align:right;">{{ number_format($row->invitations) }}</td>
+                        <td data-label="{{ __('app.report.seats_col') }}" style="text-align:right;">{{ number_format($row->attendees) }}</td>
+                        <td data-label="{{ __('app.report.checkin_guests_col') }}" style="text-align:right;">{{ number_format($row->checked_in) }}</td>
+                        <td data-label="{{ '%' }}" style="text-align:right;color:var(--text-muted);">{{ $pct($row->checked_in) }}%</td>
                     </tr>
                     @endforeach
                 </tbody>
@@ -140,7 +140,7 @@
             <p>{{ __('app.report.no_checkin_sub') }}</p>
         </div>
     @else
-        <div class="table-wrap">
+        <div class="table-wrap stack">
             <table>
                 <thead>
                     <tr>
@@ -153,10 +153,10 @@
                 <tbody>
                     @foreach($recentCheckIns as $ci)
                     <tr>
-                        <td class="text-muted">{{ $loop->iteration }}</td>
-                        <td><strong>{{ $ci->guest_name }}</strong></td>
-                        <td style="text-align:center;">{{ $ci->attendees }}</td>
-                        <td style="font-size:13px;">{{ $ci->checked_in_at ? \Illuminate\Support\Carbon::parse($ci->checked_in_at)->translatedFormat('d M Y H.i') : '-' }}</td>
+                        <td data-label="#">{{ $loop->iteration }}</td>
+                        <td data-label="{{ __('app.report.guest_col') }}"><strong>{{ $ci->guest_name }}</strong></td>
+                        <td data-label="{{ __('app.report.people_count') }}" style="text-align:center;">{{ $ci->attendees }}</td>
+                        <td data-label="{{ __('app.report.checkin_time') }}" style="font-size:13px;">{{ $ci->checked_in_at ? \Illuminate\Support\Carbon::parse($ci->checked_in_at)->translatedFormat('d M Y H.i') : '-' }}</td>
                     </tr>
                     @endforeach
                 </tbody>

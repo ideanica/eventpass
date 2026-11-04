@@ -69,12 +69,12 @@
             <p>{{ __('app.subscription.no_staff_sub') }}</p>
         </div>
     @else
-        <div class="table-wrap">
+        <div class="table-wrap stack">
             <table>
                 <thead>
                     <tr>
                         <th>#</th>
-                        <th>{{ __('app.guest.name') }}</th>
+                        <th>{{ __('app.staff.full_name') }}</th>
                         <th>{{ __('app.subscription.role') }}</th>
                         <th>{{ __('app.guest.email') }}</th>
                         <th>{{ __('app.guest.status') }}</th>
@@ -84,11 +84,11 @@
                 <tbody>
                     @foreach($staff as $i => $member)
                     <tr>
-                        <td class="text-muted">{{ $i + 1 }}</td>
-                        <td><strong>{{ $member->name }}</strong></td>
-                        <td><span class="badge badge-blue">{{ $member->role ?: __('app.subscription.default_role') }}</span></td>
-                        <td>{{ $member->email ?: '-' }}</td>
-                        <td>
+                        <td class="text-muted" data-label="#">{{ $i + 1 }}</td>
+                        <td data-label="{{ __('app.guest.name') }}"><strong>{{ $member->name }}</strong></td>
+                        <td data-label="{{ __('app.subscription.role') }}"><span class="badge badge-blue">{{ $member->role ?: __('app.subscription.default_role') }}</span></td>
+                        <td data-label="{{ __('app.guest.email') }}">{{ $member->email ?: '-' }}</td>
+                        <td data-label="{{ __('app.guest.status') }}">
                             @if($member->status === \App\Models\Staff::STATUS_INVITED)
                                 <span class="badge badge-orange">{{ __('app.subscription.staff_invited') }}</span>
                             @elseif($member->status === 'active')
@@ -97,8 +97,8 @@
                                 <span class="badge badge-gray">{{ __('app.subscription.staff_inactive') }}</span>
                             @endif
                         </td>
-                        <td>
-                            <div style="display:flex;gap:5px;align-items:center;">
+                        <td data-label="{{ __('app.guest.actions') }}">
+                            <div style="display:flex;gap:5px;align-items:center;justify-content:flex-end;">
                                 @if($member->status === \App\Models\Staff::STATUS_INVITED && $member->invite_token)
                                     <button type="button" class="btn btn-secondary btn-xs" title="{{ __('app.subscription.copy_invite') }}"
                                         data-invite-url="{{ $member->invitationUrl() }}"

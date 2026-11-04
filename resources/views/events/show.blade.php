@@ -61,6 +61,8 @@
 }
 .guest-filter-panel.open { display: block; }
 .gfp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+#guestTable { min-width: 720px; }
+@media (max-width: 768px) { #guestTable { min-width: 0; } }
 .gfp-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--text-muted); margin-bottom: 5px; }
 </style>
 @endpush
@@ -230,7 +232,7 @@
             <p>{{ __('app.guest.empty_sub') }}</p>
         </div>
     @else
-        <div class="table-wrap">
+        <div class="table-wrap stack">
             <table id="guestTable">
                 <thead>
                     <tr>
@@ -249,15 +251,15 @@
                     <tr class="guest-row"
                         data-status="{{ $guest->check_in_status }}"
                         data-rsvp="{{ $guest->rsvp_status }}">
-                        <td class="text-muted">{{ $i + 1 }}</td>
-                        <td>
+                        <td class="text-muted" data-label="#">{{ $i + 1 }}</td>
+                        <td data-label="{{ __('app.guest.name') }}">
                             <div class="guest-name-block">
                                 <strong>{{ $guest->name }}</strong>
                                 <small>{{ $guest->phone ?: ($guest->email ?: '-') }}</small>
                             </div>
                         </td>
-                        <td><span class="badge badge-blue">{{ $guest->category }}</span></td>
-                        <td>
+                        <td data-label="{{ __('app.guest.category') }}"><span class="badge badge-blue">{{ $guest->category }}</span></td>
+                        <td data-label="{{ __('app.guest.rsvp') }}">
                             @php
                                 [$rsvpClass, $rsvpIcon, $rsvpKey] = match ($guest->rsvp_status) {
                                     'attending' => ['badge-green', 'fa-circle-check', 'rsvp.attending'],
@@ -267,8 +269,8 @@
                             @endphp
                             <span class="badge {{ $rsvpClass }}"><i class="fa-solid {{ $rsvpIcon }}"></i> {{ __('app.'.$rsvpKey) }}</span>
                         </td>
-                        <td>{{ $guest->quota }} {{ __('app.guest.quota_unit') }}</td>
-                        <td>
+                        <td data-label="{{ __('app.guest.quota') }}">{{ $guest->quota }} {{ __('app.guest.quota_unit') }}</td>
+                        <td data-label="{{ __('app.guest.qr') }}">
                             @if($canQr)
                                 <button class="btn btn-secondary btn-xs"
                                     onclick="showQr({{ $guest->id }}, '{{ addslashes($guest->name) }}', '{{ route('guests.qr', $guest) }}', '{{ route('guests.downloadQr', $guest) }}', '{{ route('guest.public', $guest->qr_token) }}')">
@@ -280,15 +282,15 @@
                                 </span>
                             @endif
                         </td>
-                        <td>
+                        <td data-label="{{ __('app.guest.status') }}">
                             @if($guest->check_in_status === 'checked_in')
                                 <span class="badge badge-green"><i class="fa-solid fa-circle-check"></i> {{ __('app.checkin.done') }}</span>
                             @else
                                 <span class="badge badge-gray"><i class="fa-solid fa-clock"></i> {{ __('app.checkin.not_yet') }}</span>
                             @endif
                         </td>
-                        <td>
-                            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                        <td data-label="{{ __('app.guest.actions') }}">
+                            <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
                                 @if($guest->check_in_status !== 'checked_in')
                                     @if($canManualCheckin)
                                         <button type="button" class="btn btn-success btn-xs" title="{{ __('app.guest.checkin_manual') }}"

@@ -93,7 +93,7 @@
     <div class="card-header">
         <span class="card-title"><i class="fa-solid fa-history" style="color:var(--primary);margin-right:8px;"></i>Riwayat Alokasi Paket Event Ini</span>
     </div>
-    <div class="table-wrap">
+    <div class="table-wrap stack">
         <table>
             <thead>
                 <tr><th>#</th><th>Paket</th><th>Status</th><th>Aktivasi</th><th>Kedaluwarsa</th><th>Sumber</th><th>Catatan</th></tr>
@@ -101,13 +101,13 @@
             <tbody>
                 @foreach($history as $h)
                 <tr style="{{ $h->id === $entitlement->id ? 'background:var(--primary-light);' : '' }}">
-                    <td>{{ $h->id }}</td>
-                    <td><span class="badge badge-blue">{{ $h->plan_name }}</span></td>
-                    <td><span class="badge {{ $h->statusBadge() }}">{{ $h->statusLabel() }}</span></td>
-                    <td style="font-size:12px;">{{ $h->activated_at ? $h->activated_at->translatedFormat('d M Y') : '—' }}</td>
-                    <td style="font-size:12px;">{{ $h->expires_at ? $h->expires_at->translatedFormat('d M Y') : 'Permanen' }}</td>
-                    <td style="font-size:12px;">{{ $h->allocation_source ?? '—' }}</td>
-                    <td style="font-size:12px;color:var(--text-muted);">{{ $h->notes ?? '—' }}</td>
+                    <td data-label="#">{{ $h->id }}</td>
+                    <td data-label="Paket"><span class="badge badge-blue">{{ $h->plan_name }}</span></td>
+                    <td data-label="Status"><span class="badge {{ $h->statusBadge() }}">{{ $h->statusLabel() }}</span></td>
+                    <td style="font-size:12px;" data-label="Aktivasi">{{ $h->activated_at ? $h->activated_at->translatedFormat('d M Y') : '—' }}</td>
+                    <td style="font-size:12px;" data-label="Kedaluwarsa">{{ $h->expires_at ? $h->expires_at->translatedFormat('d M Y') : 'Permanen' }}</td>
+                    <td style="font-size:12px;" data-label="Sumber">{{ $h->allocation_source ?? '—' }}</td>
+                    <td style="font-size:12px;color:var(--text-muted);" data-label="Catatan">{{ $h->notes ?? '—' }}</td>
                 </tr>
                 @endforeach
             </tbody>

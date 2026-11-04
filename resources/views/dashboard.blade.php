@@ -47,7 +47,7 @@
             @endcan
         </div>
     @else
-        <div class="table-wrap">
+        <div class="table-wrap stack">
             <table>
                 <thead>
                     <tr>
@@ -64,27 +64,27 @@
                 <tbody>
                     @foreach($recentEvents as $event)
                     <tr>
-                        <td>
+                        <td data-label="{{ __('app.dashboard.event_name') }}">
                             <strong>{{ $event->name }}</strong>
                             <br><small class="text-muted">{{ $event->category }}</small>
                         </td>
-                        <td>
+                        <td data-label="{{ __('app.dashboard.date') }}">
                             <small>{{ $event->starts_at->translatedFormat('d M Y') }}</small>
                         </td>
-                        <td><strong>{{ $event->guests_count }}</strong></td>
-                        <td>
+                        <td data-label="{{ __('app.dashboard.total_guests') }}"><strong>{{ $event->guests_count }}</strong></td>
+                        <td data-label="{{ __('app.dashboard.checked_in') }}">
                             <span class="badge badge-green">{{ $event->checked_in_count }}</span>
                             /
                             <span class="text-muted">{{ $event->guests_count }}</span>
                         </td>
-                        <td style="min-width:100px;">
+                        <td style="min-width:100px;" data-label="{{ __('app.dashboard.progress') }}">
                             @php $pct = $event->guests_count > 0 ? round(($event->checked_in_count / $event->guests_count) * 100) : 0 @endphp
                             <div class="progress-bar">
                                 <div class="progress-fill green" style="width:{{ $pct }}%"></div>
                             </div>
                             <small class="text-muted">{{ $pct }}%</small>
                         </td>
-                        <td style="min-width:150px;">
+                        <td style="min-width:150px;" data-label="{{ __('app.dashboard.plan_access') }}">
                             @php $inv = $usageBatch['per_event'][$event->id]['invitations'] ?? null; @endphp
                             <span class="badge badge-blue">{{ $event->entitlement?->plan_name ?? __('app.event.no_plan') }}</span>
                             @include('partials.entitlement-status-badge', ['entitlement' => $event->entitlement, 'dense' => true])
@@ -94,10 +94,10 @@
                                 </small>
                             @endif
                         </td>
-                        <td>
+                        <td data-label="{{ __('app.guest.status') }}">
                             @include('partials.event-status-badge', ['status' => $event->status])
                         </td>
-                        <td>
+                        <td data-label="{{ __('app.dashboard.detail') }}">
                             <a href="{{ route('events.show', $event) }}" class="btn btn-secondary btn-xs">
                                 <i class="fa-solid fa-eye"></i> {{ __('app.dashboard.detail') }}
                             </a>

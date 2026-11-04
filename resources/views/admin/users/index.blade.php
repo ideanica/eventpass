@@ -23,7 +23,7 @@
         <span class="form-hint">Akun admin adalah akun sistem — tidak dapat diubah atau dihapus dari halaman ini.</span>
     </div>
 
-    <div class="table-wrap">
+    <div class="table-wrap stack">
         <table>
             <thead>
                 <tr>
@@ -42,12 +42,12 @@
                         $refLimit = $user->isAdmin() ? null : $user->plan?->limit('max_invitations');
                     @endphp
                     <tr>
-                        <td style="font-weight:600;color:var(--text);">{{ $user->name }}</td>
-                        <td style="color:var(--text-muted);font-size:13px;">{{ $user->email }}</td>
-                        <td>
+                        <td style="font-weight:600;color:var(--text);" data-label="Nama">{{ $user->name }}</td>
+                        <td style="color:var(--text-muted);font-size:13px;" data-label="Email">{{ $user->email }}</td>
+                        <td data-label="Role">
                             <span class="badge {{ $user->isAdmin() ? 'badge-blue' : 'badge-gray' }}">{{ $user->isAdmin() ? 'Admin' : 'User' }}</span>
                         </td>
-                        <td>
+                        <td data-label="Plan default">
                             @if($user->isAdmin())
                                 —
                             @else
@@ -55,7 +55,7 @@
                                 <div style="font-size:11px;color:var(--text-muted);">preferensi saat dibuat admin</div>
                             @endif
                         </td>
-                        <td>
+                        <td data-label="Undangan">
                             @if($user->isAdmin())
                                 Akses penuh
                             @else
@@ -65,7 +65,7 @@
                                 @endif
                             @endif
                         </td>
-                        <td style="text-align:right;white-space:nowrap;">
+                        <td style="text-align:right;white-space:nowrap;" data-label="Aksi">
                             @unless($user->isAdmin())
                                 <button type="button" class="btn btn-secondary btn-xs" title="Ubah akun member"
                                     data-edit-id="{{ $user->id }}"

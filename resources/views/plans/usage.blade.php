@@ -165,7 +165,7 @@
             {{ __('app.plans.no_history') }}
         </p>
     @else
-        <div class="table-wrap">
+        <div class="table-wrap stack">
             <table>
                 <thead>
                     <tr>
@@ -179,11 +179,11 @@
                 <tbody>
                     @foreach($history as $row)
                         <tr>
-                            <td><strong>{{ $events->firstWhere('id', $row->event_id)?->name ?? '—' }}</strong></td>
-                            <td>{{ $row->plan_name ?: '—' }}</td>
-                            <td><span class="badge {{ $row->statusBadge() }}">{{ $row->statusLabel() }}</span></td>
-                            <td style="font-size:12.5px;color:var(--text-muted);">{{ $row->activated_at ? $row->activated_at->translatedFormat('d M Y') : '—' }}</td>
-                            <td style="font-size:12.5px;color:var(--text-muted);">{{ $row->expires_at ? $row->expires_at->translatedFormat('d M Y') : __('app.plans.permanent') }}</td>
+                            <td data-label="{{ __('app.nav.events') }}"><strong>{{ $events->firstWhere('id', $row->event_id)?->name ?? '—' }}</strong></td>
+                            <td data-label="{{ __('app.subscription.plan') }}">{{ $row->plan_name ?: '—' }}</td>
+                            <td data-label="{{ __('app.guest.status') }}"><span class="badge {{ $row->statusBadge() }}">{{ $row->statusLabel() }}</span></td>
+                            <td style="font-size:12.5px;color:var(--text-muted);" data-label="{{ __('app.plans.col_activation') }}">{{ $row->activated_at ? $row->activated_at->translatedFormat('d M Y') : '—' }}</td>
+                            <td style="font-size:12.5px;color:var(--text-muted);" data-label="{{ __('app.plans.col_expiry') }}">{{ $row->expires_at ? $row->expires_at->translatedFormat('d M Y') : __('app.plans.permanent') }}</td>
                         </tr>
                     @endforeach
                 </tbody>

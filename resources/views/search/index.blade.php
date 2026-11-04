@@ -20,7 +20,7 @@
             @if($events->isEmpty())
                 <p class="text-muted text-sm">{{ __('app.search.no_events') }}</p>
             @else
-                <div class="table-wrap">
+                <div class="table-wrap stack">
                     <table>
                         <thead>
                             <tr><th>{{ __('app.dashboard.event_name') }}</th><th>{{ __('app.guest.category') }}</th><th>{{ __('app.dashboard.date') }}</th><th>{{ __('app.search.venue') }}</th><th>{{ __('app.dashboard.plan_access') }}</th><th style="text-align:right;">{{ __('app.guest.actions') }}</th></tr>
@@ -28,11 +28,11 @@
                         <tbody>
                             @foreach($events as $event)
                                 <tr>
-                                    <td><strong>{{ $event->name }}</strong></td>
-                                    <td><span class="badge badge-blue">{{ $event->category }}</span></td>
-                                    <td>{{ $event->starts_at->translatedFormat('d M Y') }}</td>
-                                    <td>{{ $event->venue_name ?? __('app.event.no_venue') }}</td>
-                                    <td>
+                                    <td data-label="{{ __('app.dashboard.event_name') }}"><strong>{{ $event->name }}</strong></td>
+                                    <td data-label="{{ __('app.guest.category') }}"><span class="badge badge-blue">{{ $event->category }}</span></td>
+                                    <td data-label="{{ __('app.dashboard.date') }}">{{ $event->starts_at->translatedFormat('d M Y') }}</td>
+                                    <td data-label="{{ __('app.search.venue') }}">{{ $event->venue_name ?? __('app.event.no_venue') }}</td>
+                                    <td data-label="{{ __('app.dashboard.plan_access') }}">
                                         <div style="display:flex;gap:6px;flex-wrap:wrap;">
                                             @if($event->entitlement)
                                                 <span class="badge badge-blue">{{ $event->entitlement->plan_name }}</span>
@@ -42,7 +42,7 @@
                                             @endif
                                         </div>
                                     </td>
-                                    <td style="text-align:right;"><a href="{{ route('events.show', $event) }}" class="btn btn-secondary btn-xs"><i class="fa-solid fa-eye"></i> {{ __('app.search.view') }}</a></td>
+                                    <td style="text-align:right;" data-label="{{ __('app.guest.actions') }}"><a href="{{ route('events.show', $event) }}" class="btn btn-secondary btn-xs"><i class="fa-solid fa-eye"></i> {{ __('app.search.view') }}</a></td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -58,7 +58,7 @@
             @if($guests->isEmpty())
                 <p class="text-muted text-sm">{{ __('app.search.no_guests') }}</p>
             @else
-                <div class="table-wrap">
+                <div class="table-wrap stack">
                     <table>
                         <thead>
                             <tr><th>{{ __('app.guest.name') }}</th><th>{{ __('app.nav.events') }}</th><th>{{ __('app.guest.category') }}</th><th>{{ __('app.search.contact') }}</th><th style="text-align:right;">{{ __('app.guest.actions') }}</th></tr>
@@ -66,11 +66,11 @@
                         <tbody>
                             @foreach($guests as $guest)
                                 <tr>
-                                    <td><strong>{{ $guest->name }}</strong></td>
-                                    <td>{{ $guest->event->name }}</td>
-                                    <td><span class="badge badge-gray">{{ $guest->category }}</span></td>
-                                    <td class="text-muted text-sm">{{ $guest->email ?? $guest->phone ?? '-' }}</td>
-                                    <td style="text-align:right;"><a href="{{ route('events.show', $guest->event) }}" class="btn btn-secondary btn-xs"><i class="fa-solid fa-eye"></i> {{ __('app.search.view_event') }}</a></td>
+                                    <td data-label="{{ __('app.guest.name') }}"><strong>{{ $guest->name }}</strong></td>
+                                    <td data-label="{{ __('app.nav.events') }}">{{ $guest->event->name }}</td>
+                                    <td data-label="{{ __('app.guest.category') }}"><span class="badge badge-gray">{{ $guest->category }}</span></td>
+                                    <td class="text-muted text-sm" data-label="{{ __('app.search.contact') }}">{{ $guest->email ?? $guest->phone ?? '-' }}</td>
+                                    <td style="text-align:right;" data-label="{{ __('app.guest.actions') }}"><a href="{{ route('events.show', $guest->event) }}" class="btn btn-secondary btn-xs"><i class="fa-solid fa-eye"></i> {{ __('app.search.view_event') }}</a></td>
                                 </tr>
                             @endforeach
                         </tbody>

@@ -99,7 +99,7 @@
         <span class="card-title"><i class="fa-solid fa-link" style="color:var(--primary);margin-right:8px;"></i>Alokasi Paket yang Menggunakan Plan Ini</span>
         <span style="font-size:12.5px;color:var(--text-muted);">{{ $plan->entitlements_count }} total</span>
     </div>
-    <div class="table-wrap">
+    <div class="table-wrap stack">
         <table>
             <thead>
                 <tr>
@@ -113,11 +113,11 @@
             <tbody>
                 @forelse($plan->entitlements as $ent)
                     <tr>
-                        <td>{{ $ent->event->name ?? '—' }}</td>
-                        <td style="color:var(--text-muted);font-size:12.5px;">{{ $ent->organizer->name ?? '—' }}</td>
-                        <td><span class="badge {{ $ent->statusBadge() }}">{{ $ent->statusLabel() }}</span></td>
-                        <td style="font-size:12.5px;color:var(--text-muted);">{{ $ent->activated_at ? $ent->activated_at->format('d M Y H:i') : 'Belum aktif' }}</td>
-                        <td style="font-size:12.5px;color:var(--text-muted);">{{ $ent->expires_at ? $ent->expires_at->format('d M Y H:i') : 'Permanen' }}</td>
+                        <td data-label="Event">{{ $ent->event->name ?? '—' }}</td>
+                        <td style="color:var(--text-muted);font-size:12.5px;" data-label="Organizer">{{ $ent->organizer->name ?? '—' }}</td>
+                        <td data-label="Status"><span class="badge {{ $ent->statusBadge() }}">{{ $ent->statusLabel() }}</span></td>
+                        <td style="font-size:12.5px;color:var(--text-muted);" data-label="Aktivasi">{{ $ent->activated_at ? $ent->activated_at->format('d M Y H:i') : 'Belum aktif' }}</td>
+                        <td style="font-size:12.5px;color:var(--text-muted);" data-label="Kedaluwarsa">{{ $ent->expires_at ? $ent->expires_at->format('d M Y H:i') : 'Permanen' }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">Belum ada alokasi paket memakai plan ini.</td></tr>
