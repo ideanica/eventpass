@@ -1,0 +1,21 @@
+<?php
+require __DIR__.'/../vendor/autoload.php';
+$app = require __DIR__.'/../bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+use App\Models\Staff;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+$u = User::firstOrCreate(['email' => 'staff@eventpass.test'], ['name' => 'Staff Demo', 'password' => Hash::make('password'), 'role' => 'staff']);
+$s = Staff::firstOrNew(['event_id' => 1, 'email' => 'staff@eventpass.test']);
+$s->name = 'Staff Demo';
+$s->role = 'Scanner';
+$s->status = 'active';
+$s->user_id = $u->id;
+$s->save();
+$s2 = Staff::firstOrNew(['event_id' => 2, 'email' => 'staff2@eventpass.test']);
+$s2->name = 'Staff Dua Dengan Nama Panjang Sekali';
+$s2->role = 'Koordinator Lapangan Wilayah Timur';
+$s2->status = 'invited';
+$s2->invite_token = 'tok-demo-123';
+$s2->save();
+echo 'ok staff=' . Staff::count() . PHP_EOL;

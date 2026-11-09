@@ -61,7 +61,7 @@
                         <label class="form-label">Status Pembayaran <span style="color:red">*</span></label>
                         <select name="payment_status" class="form-control" required>
                             <option value="unpaid" {{ old('payment_status') === 'unpaid' ? 'selected' : '' }}>Unpaid (menagih di belakang)</option>
-                            <option value="paid" {{ old('payment_status', 'paid') === 'paid' ? 'selected' : '' }}>Paid (simulasi lunas)</option>
+                            <option value="paid" {{ old('payment_status', 'paid') === 'paid' ? 'selected' : '' }}>Paid</option>
                         </select>
                     </div>
                 </div>

@@ -37,7 +37,7 @@
         <div class="detail-row"><span class="detail-label">Tenggang</span><span>{{ $entitlement->grace_ends_at ? $entitlement->grace_ends_at->translatedFormat('d F Y H.i').' ('.(int) $entitlement->grace_period_hours.' jam)' : '—' }}</span></div>
         <div class="detail-row"><span class="detail-label">Akses pasca-event</span><span>{{ (int) ($entitlement->post_event_access_duration_days ?? 7) }} hari</span></div>
         <div class="detail-row"><span class="detail-label">Perpanjangan</span><span>{{ (int) $entitlement->extended_count }} kali · allow_extension: {{ $entitlement->allow_extension ? 'ya' : 'tidak (admin bisa memaksa)' }}</span></div>
-        <div class="detail-row"><span class="detail-label">Pembayaran</span><span>{{ ucfirst($entitlement->payment_status ?? 'unknown') }} (simulasi)</span></div>
+        <div class="detail-row"><span class="detail-label">Pembayaran</span><span>{{ ucfirst($entitlement->payment_status ?? 'unknown') }}</span></div>
         @if($entitlement->suspended_reason)
             <div class="detail-row"><span class="detail-label">Alasan suspend</span><span style="color:var(--danger);">{{ $entitlement->suspended_reason }}</span></div>
         @endif
@@ -196,7 +196,7 @@
                 <div class="form-group">
                     <label class="form-label">Status pembayaran <span style="color:red">*</span></label>
                     <select name="payment_status" class="form-control" required>
-                        <option value="paid" {{ old('payment_status', 'paid') === 'paid' ? 'selected' : '' }}>Paid (simulasi)</option>
+                        <option value="paid" {{ old('payment_status', 'paid') === 'paid' ? 'selected' : '' }}>Paid</option>
                         <option value="unpaid" {{ old('payment_status') === 'unpaid' ? 'selected' : '' }}>Unpaid</option>
                     </select>
                 </div>

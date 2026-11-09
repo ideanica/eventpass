@@ -64,6 +64,97 @@
 #guestTable { min-width: 720px; }
 @media (max-width: 768px) { #guestTable { min-width: 0; } }
 .gfp-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--text-muted); margin-bottom: 5px; }
+
+/* ===== GUEST LIST: kartu lipat di mobile/tablet ===== */
+.guest-toggle-icon { display: none; }
+@media (max-width: 1024px) {
+    #guestTable { min-width: 0; }
+    .guest-list.table-wrap { overflow: visible; }
+    .guest-list table { display: block; }
+    .guest-list thead { display: none; }
+    .guest-list tbody { display: block; }
+    .guest-list tr.guest-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "name qr";
+        align-items: center;
+        column-gap: 10px;
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin-bottom: 10px;
+        padding: 2px 14px;
+        box-shadow: var(--shadow);
+    }
+    .guest-list tr.guest-row:hover td { background: transparent; }
+    .guest-list tr.guest-row td { display: none; padding: 0; border: none; }
+    .guest-list tr.guest-row td.guest-cell-name {
+        grid-area: name;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 0;
+        text-align: left;
+        cursor: pointer;
+        outline: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .guest-list tr.guest-row td.guest-cell-name:focus-visible {
+        box-shadow: inset 0 0 0 2px var(--primary);
+        border-radius: 8px;
+    }
+    .guest-list tr.guest-row td.guest-cell-name::before { display: none; }
+    .guest-list tr.guest-row .guest-name-block { flex: 1; min-width: 0; text-align: left; }
+    .guest-list tr.guest-row .guest-name-block strong { display: block; overflow-wrap: anywhere; }
+    .guest-list tr.guest-row .guest-name-block small { display: none; }
+    .guest-list .guest-toggle-icon {
+        display: inline-block;
+        margin-left: auto;
+        font-size: 12px;
+        color: var(--text-muted);
+        transition: transform .2s ease;
+    }
+    .guest-list tr.guest-row.expanded .guest-toggle-icon { transform: rotate(180deg); }
+    .guest-list tr.guest-row.expanded .guest-name-block small {
+        display: block;
+        margin-top: 3px;
+        font-size: 12px;
+        color: var(--text-muted);
+        overflow-wrap: anywhere;
+    }
+    .guest-list tr.guest-row td.guest-cell-qr {
+        grid-area: qr;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+    }
+    .guest-list tr.guest-row td.guest-cell-qr::before { display: none; }
+    .guest-list tr.guest-row td.guest-cell-qr .qr-btn-text { display: none; }
+    .guest-list tr.guest-row td.guest-cell-detail { display: none; }
+    .guest-list tr.guest-row.expanded td.guest-cell-detail {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 0;
+        border-top: 1px solid #f2f4f6;
+        font-size: 13px;
+        text-align: right;
+    }
+    .guest-list tr.guest-row.expanded td.guest-cell-detail::before {
+        content: attr(data-label);
+        font-size: 10.5px;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        flex: 0 0 auto;
+        text-align: left;
+    }
+    .guest-list tr.guest-row.expanded td.guest-cell-actions { border-top: none; padding-top: 4px; }
+    html.dark .guest-list tr.guest-row.expanded td.guest-cell-detail { border-top-color: #232f43; }
+}
 </style>
 @endpush
 
@@ -232,7 +323,7 @@
             <p>{{ __('app.guest.empty_sub') }}</p>
         </div>
     @else
-        <div class="table-wrap stack">
+        <div class="table-wrap stack guest-list">
             <table id="guestTable">
                 <thead>
                     <tr>
@@ -252,14 +343,15 @@
                         data-status="{{ $guest->check_in_status }}"
                         data-rsvp="{{ $guest->rsvp_status }}">
                         <td class="text-muted" data-label="#">{{ $i + 1 }}</td>
-                        <td data-label="{{ __('app.guest.name') }}">
+                        <td class="guest-cell-name" data-label="{{ __('app.guest.name') }}">
                             <div class="guest-name-block">
                                 <strong>{{ $guest->name }}</strong>
                                 <small>{{ $guest->phone ?: ($guest->email ?: '-') }}</small>
                             </div>
+                            <i class="fa-solid fa-chevron-down guest-toggle-icon" aria-hidden="true"></i>
                         </td>
-                        <td data-label="{{ __('app.guest.category') }}"><span class="badge badge-blue">{{ $guest->category }}</span></td>
-                        <td data-label="{{ __('app.guest.rsvp') }}">
+                        <td class="guest-cell-detail" data-label="{{ __('app.guest.category') }}"><span class="badge badge-blue">{{ $guest->category }}</span></td>
+                        <td class="guest-cell-detail" data-label="{{ __('app.guest.rsvp') }}">
                             @php
                                 [$rsvpClass, $rsvpIcon, $rsvpKey] = match ($guest->rsvp_status) {
                                     'attending' => ['badge-green', 'fa-circle-check', 'rsvp.attending'],
@@ -269,27 +361,28 @@
                             @endphp
                             <span class="badge {{ $rsvpClass }}"><i class="fa-solid {{ $rsvpIcon }}"></i> {{ __('app.'.$rsvpKey) }}</span>
                         </td>
-                        <td data-label="{{ __('app.guest.quota') }}">{{ $guest->quota }} {{ __('app.guest.quota_unit') }}</td>
-                        <td data-label="{{ __('app.guest.qr') }}">
+                        <td class="guest-cell-detail" data-label="{{ __('app.guest.quota') }}">{{ $guest->quota }} {{ __('app.guest.quota_unit') }}</td>
+                        <td class="guest-cell-qr" data-label="{{ __('app.guest.qr') }}">
                             @if($canQr)
                                 <button class="btn btn-secondary btn-xs"
+                                    title="{{ __('app.guest.view_qr') }}" aria-label="{{ __('app.guest.view_qr') }}"
                                     onclick="showQr({{ $guest->id }}, '{{ addslashes($guest->name) }}', '{{ route('guests.qr', $guest) }}', '{{ route('guests.downloadQr', $guest) }}', '{{ route('guest.public', $guest->qr_token) }}')">
-                                    <i class="fa-solid fa-qrcode"></i> {{ __('app.guest.view_qr') }}
+                                    <i class="fa-solid fa-qrcode"></i> <span class="qr-btn-text">{{ __('app.guest.view_qr') }}</span>
                                 </button>
                             @else
                                 <span class="btn btn-secondary btn-xs" style="opacity:.5;cursor:not-allowed;" title="{{ $ops['qr']['message'] ?: __('app.guest.qr_disabled') }}">
-                                    <i class="fa-solid fa-qrcode"></i> {{ __('app.guest.view_qr') }}
+                                    <i class="fa-solid fa-qrcode"></i> <span class="qr-btn-text">{{ __('app.guest.view_qr') }}</span>
                                 </span>
                             @endif
                         </td>
-                        <td data-label="{{ __('app.guest.status') }}">
+                        <td class="guest-cell-detail" data-label="{{ __('app.guest.status') }}">
                             @if($guest->check_in_status === 'checked_in')
                                 <span class="badge badge-green"><i class="fa-solid fa-circle-check"></i> {{ __('app.checkin.done') }}</span>
                             @else
                                 <span class="badge badge-gray"><i class="fa-solid fa-clock"></i> {{ __('app.checkin.not_yet') }}</span>
                             @endif
                         </td>
-                        <td data-label="{{ __('app.guest.actions') }}">
+                        <td class="guest-cell-detail guest-cell-actions" data-label="{{ __('app.guest.actions') }}">
                             <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
                                 @if($guest->check_in_status !== 'checked_in')
                                     @if($canManualCheckin)
@@ -579,6 +672,44 @@ function openManualCheckIn(id, name) {
     document.getElementById('manualCheckInForm').action = '/guests/' + id + '/check-in';
     openModal('manualCheckInModal');
 }
+
+// Mobile/tablet: klik nama tamu untuk buka/tutup detail.
+const guestMobileQuery = window.matchMedia('(max-width: 1024px)');
+const guestNameCells = document.querySelectorAll('#guestTable .guest-cell-name');
+
+guestNameCells.forEach(cell => {
+    const toggle = () => {
+        if (!guestMobileQuery.matches) return;
+        const row = cell.closest('tr');
+        const expanded = row.classList.toggle('expanded');
+        cell.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    };
+    cell.addEventListener('click', toggle);
+    cell.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggle();
+        }
+    });
+});
+
+// Atribut aksesibilitas hanya relevan saat kartu lipat aktif (mobile/tablet).
+function syncGuestNameA11y() {
+    guestNameCells.forEach(cell => {
+        const row = cell.closest('tr');
+        if (guestMobileQuery.matches) {
+            cell.setAttribute('role', 'button');
+            cell.setAttribute('tabindex', '0');
+        } else {
+            cell.removeAttribute('role');
+            cell.removeAttribute('tabindex');
+            cell.removeAttribute('aria-expanded');
+            row.classList.remove('expanded');
+        }
+    });
+}
+syncGuestNameA11y();
+if (guestMobileQuery.addEventListener) guestMobileQuery.addEventListener('change', syncGuestNameA11y);
 
 function filterGuests() {
     const status = document.getElementById('filterStatus').value;
