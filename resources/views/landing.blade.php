@@ -98,16 +98,107 @@
         .hero p.lead { margin: 22px auto 0; max-width: 570px; font-size: 17px; line-height: 1.65; color: var(--muted); }
         .hero-cta { margin-top: 36px; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 
-        /* ===== PERKS ===== */
-        .perks { margin-top: 68px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-        .perk { padding: 24px 22px; text-align: left; border: 1px solid var(--hairline); border-radius: 18px; background: rgba(255, 255, 255, .82); box-shadow: 0 1px 2px rgba(16, 24, 40, .04); transition: box-shadow .25s, border-color .25s, transform .25s; }
-        .perk:hover { border-color: #c7d2fe; box-shadow: 0 20px 36px -22px rgba(70, 95, 255, .4); transform: translateY(-3px); }
-        .perk-icon { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; font-size: 16px; }
-        .perk-icon.invite { background: var(--primary-soft); color: var(--primary); }
-        .perk-icon.speed { background: #ecfeff; color: #0891b2; }
-        .perk-icon.heart { background: #fdf2f8; color: #db2777; }
-        .perk h6 { margin-top: 16px; font-size: 16px; font-weight: 700; color: var(--ink); }
-        .perk p { margin-top: 5px; font-size: 14px; line-height: 1.55; color: var(--muted); }
+        /* ===== PERKS (EVENT TICKET STRIP) ===== */
+        .perks {
+            position: relative;
+            margin-top: 68px;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            overflow: hidden;
+            text-align: left;
+            border: 1px solid #dfe7ff;
+            border-radius: 24px;
+            background:
+                linear-gradient(180deg, rgba(255, 255, 255, .96), rgba(247, 249, 255, .94));
+            box-shadow:
+                0 1px 2px rgba(16, 24, 40, .04),
+                0 34px 64px -48px rgba(70, 95, 255, .55);
+        }
+        .perks::before {
+            content: '';
+            position: absolute;
+            inset: 0 0 auto;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), #22d3ee 48%, #db2777 100%);
+            opacity: .85;
+        }
+        .perk {
+            --accent: var(--primary);
+            --accent-soft: #ecf3ff;
+            --accent-ink: var(--primary);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            min-height: 178px;
+            padding: 28px 24px 26px;
+            background: transparent;
+            transition: background .3s ease;
+        }
+        .perk:hover { background: rgba(236, 243, 255, .55); }
+        .perk + .perk::before {
+            content: '';
+            position: absolute;
+            top: 22px;
+            bottom: 22px;
+            left: 0;
+            border-left: 1.5px dashed rgba(70, 95, 255, .22);
+        }
+        .perk + .perk::after {
+            content: '';
+            position: absolute;
+            top: -9px;
+            left: -9px;
+            width: 18px;
+            height: calc(100% + 18px);
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 50% 9px, var(--page) 7.5px, transparent 8px),
+                radial-gradient(circle at 50% calc(100% - 9px), var(--page) 7.5px, transparent 8px);
+        }
+        .perk.speed { --accent: #0891b2; --accent-soft: #ecfeff; --accent-ink: #0e7490; }
+        .perk.heart { --accent: #db2777; --accent-soft: #fdf2f8; --accent-ink: #be185d; }
+        .perk-head { display: flex; align-items: center; gap: 12px; width: 100%; }
+        .perk-icon {
+            position: relative;
+            width: 48px;
+            height: 48px;
+            flex: 0 0 48px;
+            display: grid;
+            place-items: center;
+            border-radius: 15px;
+            border: 1px solid color-mix(in srgb, var(--accent) 16%, transparent);
+            background:
+                radial-gradient(circle at 30% 24%, rgba(255, 255, 255, .9), transparent 46%),
+                var(--accent-soft);
+            color: var(--accent-ink);
+            font-size: 17px;
+            box-shadow:
+                inset 0 1px rgba(255, 255, 255, .8),
+                0 10px 18px -14px color-mix(in srgb, var(--accent) 70%, transparent);
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+        .perk:hover .perk-icon {
+            transform: translateY(-2px);
+            box-shadow:
+                inset 0 1px rgba(255, 255, 255, .8),
+                0 16px 22px -14px color-mix(in srgb, var(--accent) 75%, transparent);
+        }
+        .perk-rule {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 26%, transparent), transparent);
+        }
+        .perk-dot {
+            width: 7px;
+            height: 7px;
+            flex: 0 0 7px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent);
+        }
+        .perk h6 { margin-top: 18px; font-size: 16.5px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
+        .perk p { margin-top: 6px; max-width: 26ch; font-size: 14px; line-height: 1.55; color: var(--muted); }
 
         /* ===== PLANS (FOLDER TABS) ===== */
         .plans { position: relative; margin-top: 84px; padding: 72px 0 104px; overflow: hidden; isolation: isolate; }
@@ -219,7 +310,25 @@
             .hero p.lead { font-size: 16px; }
             .hero-cta { margin-top: 28px; }
             .hero-cta .btn { width: 100%; }
-            .perks { margin-top: 46px; grid-template-columns: 1fr; }
+            .perks { margin-top: 46px; grid-template-columns: 1fr; border-radius: 20px; }
+            .perk { min-height: 0; padding: 22px 20px 24px; }
+            .perk + .perk::before {
+                top: 0;
+                bottom: auto;
+                left: 20px;
+                right: 20px;
+                border-left: 0;
+                border-top: 1.5px dashed rgba(70, 95, 255, .22);
+            }
+            .perk + .perk::after {
+                top: -9px;
+                left: -9px;
+                width: calc(100% + 18px);
+                height: 18px;
+                background:
+                    radial-gradient(circle at 9px 50%, var(--page) 7.5px, transparent 8px),
+                    radial-gradient(circle at calc(100% - 9px) 50%, var(--page) 7.5px, transparent 8px);
+            }
             .plans { margin-top: 52px; padding: 56px 0 72px; }
             .plan-grid { grid-template-columns: 1fr; gap: 22px; margin-top: 42px; }
         }
@@ -263,17 +372,29 @@
 
                 <div class="perks">
                     <div class="perk reveal" style="--d:.36s">
-                        <span class="perk-icon invite" aria-hidden="true"><i class="fa-solid fa-tags"></i></span>
+                        <div class="perk-head">
+                            <span class="perk-icon invite" aria-hidden="true"><i class="fa-solid fa-tags"></i></span>
+                            <span class="perk-rule" aria-hidden="true"></span>
+                            <span class="perk-dot" aria-hidden="true"></span>
+                        </div>
                         <h6>Harga paket fleksibel</h6>
                         <p>Bayar per event, tanpa kontrak panjang.</p>
                     </div>
-                    <div class="perk reveal" style="--d:.44s">
-                        <span class="perk-icon speed" aria-hidden="true"><i class="fa-solid fa-bolt"></i></span>
+                    <div class="perk speed reveal" style="--d:.44s">
+                        <div class="perk-head">
+                            <span class="perk-icon speed" aria-hidden="true"><i class="fa-solid fa-bolt"></i></span>
+                            <span class="perk-rule" aria-hidden="true"></span>
+                            <span class="perk-dot" aria-hidden="true"></span>
+                        </div>
                         <h6>Check-in tercepat</h6>
                         <p>Scan QR atau manual dengan satu perangkat.</p>
                     </div>
-                    <div class="perk reveal" style="--d:.52s">
-                        <span class="perk-icon heart" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span>
+                    <div class="perk heart reveal" style="--d:.52s">
+                        <div class="perk-head">
+                            <span class="perk-icon heart" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span>
+                            <span class="perk-rule" aria-hidden="true"></span>
+                            <span class="perk-dot" aria-hidden="true"></span>
+                        </div>
                         <h6>Dibuat untuk hari-H</h6>
                         <p>Antarmuka yang dimengerti panitia lapangan.</p>
                     </div>
