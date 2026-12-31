@@ -302,6 +302,70 @@
         .folder-card .btn { margin-top: auto; width: 100%; }
         .folder-card .btn.ghost:hover { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 10px 22px -10px rgba(70, 95, 255, .6); }
 
+        /* ===== FOOTER ===== */
+        .site-footer {
+            position: relative;
+            margin-top: 20px;
+            overflow: hidden;
+            border-top: 1px solid var(--hairline);
+            background:
+                radial-gradient(620px 280px at 50% 0%, rgba(70, 95, 255, .07), transparent 72%),
+                linear-gradient(180deg, #ffffff 0%, #f8faff 60%, #ffffff 100%);
+        }
+        .site-footer::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: 50%;
+            width: 220px;
+            height: 2px;
+            transform: translateX(-50%);
+            border-radius: 999px;
+            background: linear-gradient(90deg, transparent, var(--primary), #22d3ee, transparent);
+            opacity: .7;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.7fr 1fr 1fr;
+            gap: 44px;
+            padding: 52px 0 40px;
+        }
+        .footer-brand .brand { margin-bottom: 16px; width: fit-content; }
+        .footer-brand p { max-width: 34ch; font-size: 14.5px; line-height: 1.65; color: var(--muted); }
+        .footer-title { margin-bottom: 14px; font-size: 12px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+        .footer-list { display: grid; gap: 10px; list-style: none; }
+        .footer-list a { font-size: 14.5px; font-weight: 500; color: var(--text-2); transition: color .2s; }
+        .footer-list a:hover { color: var(--primary); }
+        .footer-wa {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 20px;
+            padding: 9px 16px;
+            border: 1px solid rgba(70, 95, 255, .16);
+            border-radius: 999px;
+            background: rgba(236, 243, 255, .8);
+            color: var(--primary);
+            font-size: 13.5px;
+            font-weight: 700;
+            transition: background .2s, border-color .2s, transform .2s;
+        }
+        .footer-wa:hover { background: var(--primary); border-color: var(--primary); color: #fff; transform: translateY(-2px); }
+        .footer-wa i { font-size: 16px; }
+        .footer-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 20px 0 28px;
+            border-top: 1px solid var(--hairline);
+            font-size: 13.5px;
+            color: var(--muted);
+        }
+        .footer-bottom a { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; color: var(--text-2); transition: color .2s; }
+        .footer-bottom a:hover { color: var(--primary); }
+        .footer-bottom i { font-size: 11px; }
+
         /* ===== SCROLL REVEAL ===== */
         .reveal { opacity: 0; transform: translateY(18px); transition: opacity 1.1s cubic-bezier(.25, .46, .45, .94), transform 1.1s cubic-bezier(.25, .46, .45, .94); transition-delay: var(--d, 0s); }
         .reveal.in { opacity: 1; transform: none; }
@@ -337,6 +401,8 @@
             }
             .plans { margin-top: 52px; padding: 56px 0 72px; }
             .plan-grid { grid-template-columns: 1fr; gap: 22px; margin-top: 42px; }
+            .footer-grid { grid-template-columns: 1fr; gap: 32px; padding: 40px 0 32px; }
+            .footer-bottom { flex-direction: column; align-items: flex-start; gap: 12px; padding: 18px 0 24px; }
         }
         @media (max-width: 400px) {
             .brand-name { font-size: 17px; }
@@ -453,6 +519,43 @@
         </section>
         @endif
     </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="/" aria-label="EventPass" class="brand">
+                        <span class="brand-mark" aria-hidden="true"><i class="fa-solid fa-ticket"></i></span>
+                        <span class="brand-name">Event<span>Pass</span></span>
+                    </a>
+                    <p>Undangan digital, RSVP, dan check-in QR untuk event yang lebih rapi dan cepat.</p>
+                    <a class="footer-wa" href="https://wa.me/6289616366135?text={{ rawurlencode('Halo, saya ingin bertanya tentang EventPass.') }}" target="_blank" rel="noopener">
+                        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Chat WhatsApp
+                    </a>
+                </div>
+                <div>
+                    <h6 class="footer-title">Navigasi</h6>
+                    <ul class="footer-list">
+                        <li><a href="#home">Beranda</a></li>
+                        <li><a href="#paket">Paket Harga</a></li>
+                        <li><a href="/login">Masuk</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h6 class="footer-title">Fitur</h6>
+                    <ul class="footer-list">
+                        <li><a href="#home">Undangan Digital</a></li>
+                        <li><a href="#home">RSVP Tamu</a></li>
+                        <li><a href="#home">Check-in QR Code</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; {{ date('Y') }} EventPass. Semua hak dilindungi.</span>
+                <a href="#home">Kembali ke atas <i class="fa-solid fa-arrow-up" aria-hidden="true"></i></a>
+            </div>
+        </div>
+    </footer>
 
     <script>
         (function () {
