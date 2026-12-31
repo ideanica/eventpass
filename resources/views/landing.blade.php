@@ -7,105 +7,231 @@
     <meta name="description" content="EventPass: platform manajemen event dengan undangan digital, RSVP, QR code, dan scanner check-in.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <style>
         :root {
-            --primary: #4f46e5;
-            --primary-soft: #eef2ff;
-            --text: #0f172a;
-            --text-2: #475569;
-            --muted: #64748b;
-            --hairline: #e2e8f0;
+            --primary: #465fff;
+            --primary-dark: #3641f5;
+            --primary-soft: #ecf3ff;
+            --ink: #101828;
+            --text-2: #344054;
+            --muted: #667085;
+            --hairline: #e5e7eb;
+            --page: #ffffff;
+            --line: rgba(70, 95, 255, .07);
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         html { scroll-behavior: smooth; }
         body {
-            font-family: 'Urbanist', sans-serif;
-            background: #fff;
-            color: var(--text);
+            font-family: 'Outfit', sans-serif;
+            background: var(--page);
+            color: var(--ink);
             -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
         }
         a { text-decoration: none; color: inherit; }
         .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 
         /* ===== NAV ===== */
-        .nav { position: absolute; top: 0; left: 0; right: 0; z-index: 10; }
-        .nav-inner { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+        .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; transition: background .25s, border-color .25s, box-shadow .25s; border-bottom: 1px solid transparent; }
+        .nav.scrolled { background: rgba(255, 255, 255, .82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom-color: var(--hairline); box-shadow: 0 6px 24px -18px rgba(16, 24, 40, .35); }
+        .nav-inner { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
         .brand { display: flex; align-items: center; gap: 9px; }
-        .brand-mark { width: 30px; height: 30px; border-radius: 8px; background: var(--primary); display: grid; place-items: center; }
+        .brand-mark { width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); display: grid; place-items: center; box-shadow: 0 6px 14px -6px rgba(70, 95, 255, .65); }
         .brand-mark i { color: #fff; font-size: 13px; }
         .brand-name { font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
         .brand-name span { color: var(--primary); }
         .nav-links { display: flex; align-items: center; gap: 6px; }
         .nav-links a.link { padding: 8px 14px; font-size: 14.5px; font-weight: 600; color: var(--text-2); border-radius: 8px; transition: color .2s, background .2s; }
         .nav-links a.link:hover { color: var(--primary); background: var(--primary-soft); }
-        .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 42px; padding: 0 22px; border-radius: 999px; font-size: 15px; font-weight: 700; transition: transform .15s, box-shadow .2s, background .2s; cursor: pointer; }
-        .btn.primary { background: var(--primary); color: #fff; box-shadow: 0 8px 20px -8px rgba(79, 70, 229, .55); }
-        .btn.primary:hover { transform: translateY(-1px); box-shadow: 0 12px 26px -8px rgba(79, 70, 229, .6); }
-        .btn.ghost { background: transparent; color: var(--text-2); border: 1px solid var(--hairline); }
-        .btn.ghost:hover { border-color: #cbd5e1; background: #f8fafc; color: var(--text); }
-        .btn.sm { height: 36px; padding: 0 18px; font-size: 14px; }
+        .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 44px; padding: 0 24px; border-radius: 999px; font-size: 15px; font-weight: 700; cursor: pointer; border: 1px solid transparent; transition: transform .18s, box-shadow .25s, background .2s, border-color .2s, color .2s; }
+        .btn.primary { background: linear-gradient(180deg, var(--primary), var(--primary-dark)); color: #fff; box-shadow: inset 0 1px rgba(255, 255, 255, .28), 0 10px 24px -10px rgba(70, 95, 255, .7); }
+        .btn.primary:hover { transform: translateY(-2px); box-shadow: inset 0 1px rgba(255, 255, 255, .28), 0 16px 30px -10px rgba(70, 95, 255, .75); }
+        .btn.ghost { background: #fff; color: var(--text-2); border-color: var(--hairline); box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
+        .btn.ghost:hover { border-color: #c7d2fe; background: #f8faff; color: var(--primary); transform: translateY(-2px); }
+        .btn.sm { height: 38px; padding: 0 16px; font-size: 14px; border-radius: 10px; }
+
+        /* ===== SOFT LINE PATTERN (hanya di bagian tertentu) ===== */
+        .pattern-grid::before,
+        .pattern-lines::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .pattern-grid::before {
+            background-image:
+                linear-gradient(to right, var(--line) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+            background-size: 54px 54px;
+            -webkit-mask-image: radial-gradient(ellipse 75% 62% at 50% 12%, #000 18%, transparent 78%);
+            mask-image: radial-gradient(ellipse 75% 62% at 50% 12%, #000 18%, transparent 78%);
+        }
+        .pattern-lines::before {
+            background-image:
+                repeating-linear-gradient(118deg, rgba(70, 95, 255, .055) 0 1px, transparent 1px 26px),
+                repeating-linear-gradient(28deg, rgba(16, 24, 40, .035) 0 1px, transparent 1px 42px);
+            -webkit-mask-image: radial-gradient(ellipse 85% 85% at 50% 45%, #000 10%, transparent 80%);
+            mask-image: radial-gradient(ellipse 85% 85% at 50% 45%, #000 10%, transparent 80%);
+        }
 
         /* ===== HERO ===== */
-        .hero { position: relative; padding-top: 168px; padding-bottom: 72px; text-align: center; overflow: hidden; }
-        .hero-wash { position: absolute; inset: 0; z-index: -1; background:
-            radial-gradient(600px 340px at 50% -60px, rgba(79, 70, 229, .08), transparent 70%),
-            radial-gradient(520px 300px at 82% 40px, rgba(34, 211, 238, .05), transparent 70%); }
-        .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-size: 13px; font-weight: 700; letter-spacing: .01em; }
-        .eyebrow::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }
-        .hero h1 { margin: 26px auto 0; max-width: 760px; font-size: clamp(36px, 6.5vw, 60px); line-height: 1.08; font-weight: 800; letter-spacing: -.035em; text-wrap: balance; }
-        .hero h1 em { font-style: normal; color: var(--primary); }
-        .hero p.lead { margin: 22px auto 0; max-width: 560px; font-size: 17px; line-height: 1.65; color: var(--muted); }
-        .hero-cta { margin-top: 38px; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+        .hero { position: relative; padding-top: 164px; padding-bottom: 64px; text-align: center; overflow: hidden; isolation: isolate; }
+        .hero::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background:
+                radial-gradient(640px 340px at 50% -80px, rgba(70, 95, 255, .12), transparent 70%),
+                radial-gradient(480px 280px at 86% 60px, rgba(34, 211, 238, .08), transparent 70%),
+                radial-gradient(420px 260px at 8% 120px, rgba(219, 39, 119, .055), transparent 70%);
+        }
+        .hero > .container { position: relative; z-index: 1; }
+        .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px; border-radius: 999px; background: rgba(236, 243, 255, .9); border: 1px solid rgba(70, 95, 255, .14); color: var(--primary); font-size: 13px; font-weight: 700; letter-spacing: .01em; }
+        .eyebrow::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 4px rgba(70, 95, 255, .14); }
+        .hero h1 { margin: 26px auto 0; max-width: 780px; font-size: clamp(36px, 6.2vw, 62px); line-height: 1.06; font-weight: 800; letter-spacing: -.035em; text-wrap: balance; }
+        .hero h1 em { font-style: normal; color: var(--primary); position: relative; white-space: nowrap; }
+        .hero h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: .06em; height: .14em; border-radius: 999px; background: linear-gradient(90deg, rgba(70, 95, 255, .25), rgba(70, 95, 255, .05)); z-index: -1; }
+        .hero p.lead { margin: 22px auto 0; max-width: 570px; font-size: 17px; line-height: 1.65; color: var(--muted); }
+        .hero-cta { margin-top: 36px; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 
         /* ===== PERKS ===== */
-        .perks { margin-top: 64px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-        .perk { padding: 24px 22px; text-align: left; border: 1px solid var(--hairline); border-radius: 16px; background: #fff; transition: box-shadow .2s, border-color .2s, transform .2s; }
-        .perk:hover { border-color: #cbd5e1; box-shadow: 0 16px 32px -20px rgba(15, 23, 42, .22); transform: translateY(-2px); }
-        .perk-icon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 16px; }
+        .perks { margin-top: 68px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        .perk { padding: 24px 22px; text-align: left; border: 1px solid var(--hairline); border-radius: 18px; background: rgba(255, 255, 255, .82); box-shadow: 0 1px 2px rgba(16, 24, 40, .04); transition: box-shadow .25s, border-color .25s, transform .25s; }
+        .perk:hover { border-color: #c7d2fe; box-shadow: 0 20px 36px -22px rgba(70, 95, 255, .4); transform: translateY(-3px); }
+        .perk-icon { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; font-size: 16px; }
         .perk-icon.invite { background: var(--primary-soft); color: var(--primary); }
         .perk-icon.speed { background: #ecfeff; color: #0891b2; }
         .perk-icon.heart { background: #fdf2f8; color: #db2777; }
-        .perk h6 { margin-top: 16px; font-size: 15.5px; font-weight: 700; color: var(--text); }
+        .perk h6 { margin-top: 16px; font-size: 16px; font-weight: 700; color: var(--ink); }
         .perk p { margin-top: 5px; font-size: 14px; line-height: 1.55; color: var(--muted); }
 
-        /* ===== PLANS ===== */
-        .plans { margin-top: 80px; padding-bottom: 96px; }
+        /* ===== PLANS (FOLDER TABS) ===== */
+        .plans { position: relative; margin-top: 84px; padding: 72px 0 104px; overflow: hidden; isolation: isolate; }
+        .plans > .container { position: relative; z-index: 1; }
+        .plans::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background:
+                radial-gradient(720px 380px at 50% 0%, rgba(70, 95, 255, .075), transparent 72%),
+                linear-gradient(180deg, #f8faff, #ffffff 78%);
+        }
         .plans-head { text-align: center; }
-        .plans-head h2 { margin-top: 16px; font-size: clamp(26px, 4vw, 34px); font-weight: 800; letter-spacing: -.03em; }
+        .plans-head h2 { margin-top: 16px; font-size: clamp(26px, 4vw, 36px); font-weight: 800; letter-spacing: -.03em; }
         .plans-head p { margin-top: 10px; font-size: 15px; color: var(--muted); }
-        .plan-grid { margin-top: 36px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: stretch; }
-        .plan-card { display: flex; flex-direction: column; border: 1px solid var(--hairline); border-radius: 16px; padding: 24px 20px; background: #fff; transition: box-shadow .2s, border-color .2s; }
-        .plan-card:hover { border-color: #cbd5e1; box-shadow: 0 16px 32px -20px rgba(15, 23, 42, .2); }
-        .plan-name { font-size: 15px; font-weight: 700; color: var(--text); }
-        .plan-price { margin-top: 14px; font-size: 24px; font-weight: 800; letter-spacing: -.03em; color: var(--text); }
+
+        .plan-grid { margin-top: 54px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; align-items: stretch; }
+
+        .folder {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            padding-top: 36px;
+            opacity: 0;
+            transform: translateY(34px) scale(.985);
+            transition: opacity .7s cubic-bezier(.22, 1, .36, 1), transform .7s cubic-bezier(.22, 1, .36, 1);
+            transition-delay: var(--d, 0s);
+        }
+        .folder.in { opacity: 1; transform: none; }
+
+        /* Tab folder: ujung penanda di atas kartu + lengkung cekung di kanan */
+        .folder-tab {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 2;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 36px;
+            max-width: calc(100% - 22px);
+            padding: 0 18px;
+            border-radius: 13px 13px 0 0;
+            background: linear-gradient(180deg, #5a70ff, var(--primary));
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: .01em;
+            white-space: nowrap;
+            box-shadow: inset 0 1px rgba(255, 255, 255, .25);
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity .55s cubic-bezier(.22, 1, .36, 1), transform .55s cubic-bezier(.22, 1, .36, 1), background .25s;
+            transition-delay: calc(var(--d, 0s) + .12s);
+        }
+        .folder-tab span { overflow: hidden; text-overflow: ellipsis; }
+        .folder-tab i { font-size: 11px; opacity: .85; flex-shrink: 0; }
+        .folder-tab::after {
+            content: '';
+            position: absolute;
+            left: 100%;
+            bottom: 0;
+            width: 14px;
+            height: 14px;
+            background: radial-gradient(circle at 100% 0, transparent 13.5px, var(--primary) 14px);
+        }
+        .folder.in .folder-tab { opacity: 1; transform: none; }
+        .folder:hover .folder-tab { background: linear-gradient(180deg, #6b7fff, var(--primary-dark)); }
+
+        .folder-card {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--hairline);
+            border-radius: 0 18px 18px 18px;
+            padding: 26px 20px 22px;
+            background: #fff;
+            box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 14px 30px -26px rgba(16, 24, 40, .45);
+            transition: box-shadow .28s, border-color .28s, transform .28s;
+        }
+        .folder:hover .folder-card {
+            border-color: #c7d2fe;
+            transform: translateY(-4px);
+            box-shadow: 0 24px 42px -24px rgba(70, 95, 255, .45);
+        }
+        .plan-price { font-size: 24px; font-weight: 800; letter-spacing: -.03em; color: var(--ink); }
         .plan-price span { font-size: 12.5px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
-        .plan-desc { margin-top: 8px; font-size: 13px; line-height: 1.5; color: var(--muted); }
-        .plan-list { margin: 16px 0 20px; display: grid; gap: 9px; }
-        .plan-list li { list-style: none; display: flex; gap: 9px; align-items: flex-start; font-size: 13.5px; color: var(--text-2); }
-        .plan-list i { margin-top: 3px; font-size: 11px; color: var(--primary); }
-        .plan-card .btn { margin-top: auto; width: 100%; }
+        .plan-desc { margin-top: 8px; min-height: 39px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+        .plan-list { margin: 16px 0 22px; display: grid; gap: 9px; }
+        .plan-list li { list-style: none; display: flex; gap: 9px; align-items: flex-start; font-size: 13.5px; color: var(--text-2); line-height: 1.4; }
+        .plan-list i { margin-top: 3px; font-size: 11px; color: var(--primary); flex-shrink: 0; }
+        .folder-card .btn { margin-top: auto; width: 100%; }
+        .folder-card .btn.ghost:hover { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 10px 22px -10px rgba(70, 95, 255, .6); }
+
+        /* ===== SCROLL REVEAL ===== */
+        .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s cubic-bezier(.22, 1, .36, 1), transform .7s cubic-bezier(.22, 1, .36, 1); transition-delay: var(--d, 0s); }
+        .reveal.in { opacity: 1; transform: none; }
 
         /* ===== RESPONSIVE ===== */
-        @media (max-width: 860px) {
+        @media (max-width: 900px) {
             .plan-grid { grid-template-columns: repeat(2, 1fr); }
         }
         @media (max-width: 640px) {
-            .hero { padding-top: 148px; padding-bottom: 56px; }
+            .nav-inner { padding: 16px 0; }
+            .hero { padding-top: 132px; padding-bottom: 48px; }
             .hero p.lead { font-size: 16px; }
-            .hero-cta { margin-top: 30px; }
+            .hero-cta { margin-top: 28px; }
             .hero-cta .btn { width: 100%; }
-            .perks { margin-top: 48px; grid-template-columns: 1fr; }
-            .plans { margin-top: 56px; padding-bottom: 64px; }
-            .plan-grid { grid-template-columns: 1fr; }
+            .perks { margin-top: 46px; grid-template-columns: 1fr; }
+            .plans { margin-top: 52px; padding: 56px 0 72px; }
+            .plan-grid { grid-template-columns: 1fr; gap: 22px; margin-top: 42px; }
         }
         @media (max-width: 400px) {
-            .nav-inner { padding: 16px 0; }
             .brand-name { font-size: 17px; }
-            .brand-mark { width: 26px; height: 26px; }
-            .hero { padding-top: 128px; }
+            .brand-mark { width: 28px; height: 28px; }
+            .hero { padding-top: 118px; }
             .hero h1 { font-size: 31px; letter-spacing: -.03em; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .reveal, .folder, .folder-tab { opacity: 1 !important; transform: none !important; transition: none !important; }
         }
     </style>
 </head>
@@ -125,71 +251,119 @@
     </nav>
 
     <main id="home">
-        <div class="hero container">
-            <div class="hero-wash" aria-hidden="true"></div>
-            <span class="eyebrow">Platform Manajemen Event</span>
-            <h1>Kelola event &amp; tamu dengan <em>check-in secepat scan.</em></h1>
-            <p class="lead">Undangan digital, RSVP, QR code pribadi, dan scanner real-time untuk panitia — semua dalam satu platform.</p>
-            <div class="hero-cta">
-                <a href="/login" class="btn primary">Masuk ke dasbor <i class="fa-solid fa-arrow-right" style="font-size:13px;"></i></a>
-                <a href="#paket" class="btn ghost">Lihat paket</a>
-            </div>
+        <section class="hero pattern-grid">
+            <div class="container">
+                <span class="eyebrow reveal" style="--d:.05s">Platform Manajemen Event</span>
+                <h1 class="reveal" style="--d:.12s">Kelola event &amp; tamu dengan <em>check-in secepat scan.</em></h1>
+                <p class="lead reveal" style="--d:.2s">Undangan digital, RSVP, QR code pribadi, dan scanner real-time untuk panitia — semua dalam satu platform.</p>
+                <div class="hero-cta reveal" style="--d:.28s">
+                    <a href="/login" class="btn primary">Masuk ke dasbor <i class="fa-solid fa-arrow-right" style="font-size:13px;"></i></a>
+                    <a href="#paket" class="btn ghost">Lihat paket</a>
+                </div>
 
-            <div class="perks">
-                <div class="perk">
-                    <span class="perk-icon invite" aria-hidden="true"><i class="fa-solid fa-tags"></i></span>
-                    <h6>Harga paket fleksibel</h6>
-                    <p>Bayar per event, tanpa kontrak panjang.</p>
-                </div>
-                <div class="perk">
-                    <span class="perk-icon speed" aria-hidden="true"><i class="fa-solid fa-bolt"></i></span>
-                    <h6>Check-in tercepat</h6>
-                    <p>Scan QR atau manual dengan satu perangkat.</p>
-                </div>
-                <div class="perk">
-                    <span class="perk-icon heart" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span>
-                    <h6>Dibuat untuk hari-H</h6>
-                    <p>Antarmuka yang dimengerti panitia lapangan.</p>
+                <div class="perks">
+                    <div class="perk reveal" style="--d:.36s">
+                        <span class="perk-icon invite" aria-hidden="true"><i class="fa-solid fa-tags"></i></span>
+                        <h6>Harga paket fleksibel</h6>
+                        <p>Bayar per event, tanpa kontrak panjang.</p>
+                    </div>
+                    <div class="perk reveal" style="--d:.44s">
+                        <span class="perk-icon speed" aria-hidden="true"><i class="fa-solid fa-bolt"></i></span>
+                        <h6>Check-in tercepat</h6>
+                        <p>Scan QR atau manual dengan satu perangkat.</p>
+                    </div>
+                    <div class="perk reveal" style="--d:.52s">
+                        <span class="perk-icon heart" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span>
+                        <h6>Dibuat untuk hari-H</h6>
+                        <p>Antarmuka yang dimengerti panitia lapangan.</p>
+                    </div>
                 </div>
             </div>
-        </div>
+        </section>
+
         @if ($plans->isNotEmpty())
-        <section id="paket" class="plans container">
-            <div class="plans-head">
-                <span class="eyebrow">Paket Harga</span>
-                <h2>Pilih paket sesuai skala event Anda</h2>
-                <p>Bayar per event, tanpa kontrak panjang.</p>
-            </div>
-            <div class="plan-grid">
-                @foreach ($plans as $plan)
-                <div class="plan-card">
-                    <div class="plan-name">{{ $plan->name }}</div>
-                    <div class="plan-price">{{ $plan->priceLabel() }}@if ((int) $plan->price > 0)<span> / event</span>@endif</div>
-                    <p class="plan-desc">{{ $plan->description }}</p>
-                    <ul class="plan-list">
-                        <li><i class="fa-solid fa-check" aria-hidden="true"></i>{{ number_format((int) ($plan->max_invitations ?? $plan->max_guests), 0, ',', '.') }} undangan digital</li>
-                        <li><i class="fa-solid fa-check" aria-hidden="true"></i>{{ $plan->max_staff ? $plan->max_staff.' staf panitia' : 'Staf tanpa batas' }}</li>
-                        <li><i class="fa-solid fa-check" aria-hidden="true"></i>{{ $plan->max_event_duration_days ? 'Event sampai '.$plan->max_event_duration_days.' hari' : 'Durasi event tanpa batas' }}</li>
-                        @if ($plan->hasFeature('guest_export'))
-                        <li><i class="fa-solid fa-check" aria-hidden="true"></i>Ekspor data tamu</li>
-                        @endif
-                        @if ($plan->hasFeature('attendance_reports'))
-                        <li><i class="fa-solid fa-check" aria-hidden="true"></i>Laporan kehadiran</li>
-                        @endif
-                        @if ($plan->hasFeature('custom_branding'))
-                        <li><i class="fa-solid fa-check" aria-hidden="true"></i>Custom branding</li>
-                        @endif
-                    </ul>
-                    @php
-                        $waPrice = (int) $plan->price > 0 ? ' ('.$plan->priceLabel().' per event)' : '';
-                        $waHref = 'https://wa.me/6289616366135?text='.rawurlencode("Halo, saya tertarik dengan paket {$plan->name}{$waPrice} di EventPass. Mohon info cara pemesanannya.");
-                    @endphp
-                    <a href="{{ $waHref }}" class="btn ghost sm" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Pilih paket</a>
+        <section id="paket" class="plans pattern-lines">
+            <div class="container">
+                <div class="plans-head">
+                    <span class="eyebrow reveal">Paket Harga</span>
+                    <h2 class="reveal" style="--d:.08s">Pilih paket sesuai skala event Anda</h2>
+                    <p class="reveal" style="--d:.14s">Bayar per event, tanpa kontrak panjang.</p>
                 </div>
-                @endforeach
+                <div class="plan-grid">
+                    @foreach ($plans as $plan)
+                    <div class="folder" style="--d:{{ number_format($loop->index * 0.11, 2) }}s">
+                        <div class="folder-tab">
+                            <i class="fa-solid fa-folder" aria-hidden="true"></i>
+                            <span>{{ $plan->name }}</span>
+                        </div>
+                        <div class="folder-card">
+                            <div class="plan-price">{{ $plan->priceLabel() }}@if ((int) $plan->price > 0)<span> / event</span>@endif</div>
+                            <p class="plan-desc">{{ $plan->description }}</p>
+                            <ul class="plan-list">
+                                <li><i class="fa-solid fa-check" aria-hidden="true"></i>{{ number_format((int) ($plan->max_invitations ?? $plan->max_guests), 0, ',', '.') }} undangan digital</li>
+                                <li><i class="fa-solid fa-check" aria-hidden="true"></i>{{ $plan->max_staff ? $plan->max_staff.' staf panitia' : 'Staf tanpa batas' }}</li>
+                                <li><i class="fa-solid fa-check" aria-hidden="true"></i>{{ $plan->max_event_duration_days ? 'Event sampai '.$plan->max_event_duration_days.' hari' : 'Durasi event tanpa batas' }}</li>
+                                @if ($plan->hasFeature('guest_export'))
+                                <li><i class="fa-solid fa-check" aria-hidden="true"></i>Ekspor data tamu</li>
+                                @endif
+                                @if ($plan->hasFeature('attendance_reports'))
+                                <li><i class="fa-solid fa-check" aria-hidden="true"></i>Laporan kehadiran</li>
+                                @endif
+                                @if ($plan->hasFeature('custom_branding'))
+                                <li><i class="fa-solid fa-check" aria-hidden="true"></i>Custom branding</li>
+                                @endif
+                            </ul>
+                            @php
+                                $waPrice = (int) $plan->price > 0 ? ' ('.$plan->priceLabel().' per event)' : '';
+                                $waHref = 'https://wa.me/6289616366135?text='.rawurlencode("Halo, saya tertarik dengan paket {$plan->name}{$waPrice} di EventPass. Mohon info cara pemesanannya.");
+                            @endphp
+                            <a href="{{ $waHref }}" class="btn ghost sm" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Pilih paket</a>
+                        </div>
+                    </div>
+                    @endforeach
+                </div>
             </div>
         </section>
         @endif
     </main>
+
+    <script>
+        (function () {
+            var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            // Nav latar saat halaman digulir
+            var nav = document.getElementById('nav');
+            function onScroll() {
+                nav.classList.toggle('scrolled', window.scrollY > 12);
+            }
+            onScroll();
+            window.addEventListener('scroll', onScroll, { passive: true });
+
+            // Animasi muncul saat di-scroll
+            var items = document.querySelectorAll('.reveal, .folder');
+            if (reduce || !('IntersectionObserver' in window)) {
+                items.forEach(function (el) { el.classList.add('in'); });
+                return;
+            }
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('in');
+                        io.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+
+            items.forEach(function (el) {
+                // Elemen yang sudah terlihat saat halaman dibuka langsung tampil
+                var rect = el.getBoundingClientRect();
+                if (rect.top < window.innerHeight * 0.92) {
+                    requestAnimationFrame(function () { el.classList.add('in'); });
+                } else {
+                    io.observe(el);
+                }
+            });
+        })();
+    </script>
 </body>
 </html>
